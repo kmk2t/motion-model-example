@@ -2,9 +2,8 @@ import { defineMotion } from "../../../lib/motion.ts";
 import { flow, Foot, Pose, wave } from "../../../lib/pose.ts";
 import { aimLeg, FORE, HIND, SIDES } from "../legs.ts";
 
-/** Stretched and gliding, legs drawn up, half way through the kick, stretched, gliding. */
-const KEYS = [0, 0.35, 0.52, 0.66, 0.85] as const;
-const cycle = (values: readonly number[]) => (t: number) => flow(t, KEYS.map((at, i) => [at, values[i]!] as const), true);
+const KEYS = { gliding: 0, legsDrawnUp: 0.35, midKick: 0.52, stretched: 0.66, glidingOn: 0.85 } as const;
+const cycle = (values: readonly number[]) => (t: number) => flow(t, Object.values(KEYS).map((at, i) => [at, values[i]!] as const), true);
 const aim = (out: readonly number[], up: readonly number[]) => {
   const [o, u] = [cycle(out), cycle(up)];
   return (t: number) => [o(t), u(t)] as const;

@@ -13,25 +13,23 @@ const AIR = HANDS_LAND - TOES_LEAVE;
 const JUMP_IN_LEGS = 2.6;
 const HANDS_REACH_AHEAD = 0.2;
 
-/** Body height in legs: a throw from the push-off to the hands coming down. */
-const TAKE_OFF_HEIGHT = 0.35;
-const LANDING_HEIGHT = 0.14;
+const TAKE_OFF_HEIGHT_IN_LEGS = 0.35;
+const LANDING_HEIGHT_IN_LEGS = 0.14;
 const ARC = 0.7;
-const thrown = (u: number) => TAKE_OFF_HEIGHT + (LANDING_HEIGHT - TAKE_OFF_HEIGHT) * u + 4 * ARC * u * (1 - u);
+const thrownHeightInLegs = (u: number) => TAKE_OFF_HEIGHT_IN_LEGS + (LANDING_HEIGHT_IN_LEGS - TAKE_OFF_HEIGHT_IN_LEGS) * u + 4 * ARC * u * (1 - u);
 
-const height = (time: number) =>
+const heightInLegs = (time: number) =>
   flow(time, [
     [0, 0],
     [CROUCHED, -0.1],
     [TOES_LEAVE - 0.1, 0.05],
-    ...[0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => [TOES_LEAVE + AIR * u, thrown(u)] as const),
+    ...[0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => [TOES_LEAVE + AIR * u, thrownHeightInLegs(u)] as const),
     [FEET_LAND + 0.08, -0.07],
     [FEET_LAND + 0.3, 0.02],
     [FEET_LAND + 0.5, 0],
   ]);
 
-/** How far the body has got, in legs. */
-const way = (time: number) =>
+const wayInLegs = (time: number) =>
   flow(time, [
     [0, 0],
     [CROUCHED, -0.1],
@@ -65,8 +63,8 @@ export default defineMotion({
     const leg = rig.leg;
     const time = t * SECONDS;
     const far = JUMP_IN_LEGS * leg;
-    const gone = way(time) * leg;
-    p.move = [0, height(time) * leg, gone];
+    const gone = wayInLegs(time) * leg;
+    p.move = [0, heightInLegs(time) * leg, gone];
 
     const tip = flow(time, [
       [0.15, 0],
@@ -104,7 +102,7 @@ export default defineMotion({
       const u = Math.max(0, Math.min(1, (time - from) / (to - from)));
       if (u === 0) return new Foot();
       if (u === 1) return new Foot(far);
-      return new Foot(gone + (far - way(to) * leg) * u, leg * (lift * Math.sin(Math.PI * u) + 0.001));
+      return new Foot(gone + (far - wayInLegs(to) * leg) * u, leg * (lift * Math.sin(Math.PI * u) + 0.001));
     };
 
     for (const [side] of SIDES) {

@@ -7,15 +7,13 @@ const STEP = 0.1;
 const STEP_LIFT = 0.16;
 const TREMBLES_PER_SECOND = 13;
 
-/**
- * The middle and hind feet step out to a wide stance before the heave and back
- * after it: [limb, out, ahead (legs), when it steps out, when it steps back].
- */
-const BRACED: readonly (readonly [string, number, number, number, number])[] = [
-  ["FemurML", 0.12, 0.08, 0.04, 0.8],
-  ["FemurHR", 0.08, -0.08, 0.04, 0.8],
-  ["FemurMR", 0.12, 0.08, 0.13, 0.88],
-  ["FemurHL", 0.08, -0.08, 0.13, 0.88],
+const MIDDLE = { outInLegs: 0.12, aheadInLegs: 0.08 };
+const HIND = { outInLegs: 0.08, aheadInLegs: -0.08 };
+const BRACING_STEPS = [
+  { limb: "FemurML", ...MIDDLE, stepsOutAt: 0.04, stepsBackAt: 0.8 },
+  { limb: "FemurHR", ...HIND, stepsOutAt: 0.04, stepsBackAt: 0.8 },
+  { limb: "FemurMR", ...MIDDLE, stepsOutAt: 0.13, stepsBackAt: 0.88 },
+  { limb: "FemurHL", ...HIND, stepsOutAt: 0.13, stepsBackAt: 0.88 },
 ];
 const FRONT_LIFTS = 0.39;
 const FRONT_LANDS = 0.53;
@@ -31,11 +29,11 @@ export default defineMotion({
     const p = new Pose();
     const leg = rig.leg;
 
-    for (const [name, out, ahead, steps, returns] of BRACED) {
-      const going = (t - steps) / STEP;
-      const coming = (t - returns) / STEP;
+    for (const { limb, outInLegs, aheadInLegs, stepsOutAt, stepsBackAt } of BRACING_STEPS) {
+      const going = (t - stepsOutAt) / STEP;
+      const coming = (t - stepsBackAt) / STEP;
       const wide = smooth(going) - smooth(coming);
-      p.feet[name] = new Foot(ahead * leg * wide, STEP_LIFT * leg * (arc(going) + arc(coming)), 0, 0, out * leg * wide);
+      p.feet[limb] = new Foot(aheadInLegs * leg * wide, STEP_LIFT * leg * (arc(going) + arc(coming)), 0, 0, outInLegs * leg * wide);
     }
     const pawing = (t - FRONT_LIFTS) / (FRONT_LANDS - FRONT_LIFTS);
     for (const [side, late] of [["L", 0], ["R", 0.12]] as const) {

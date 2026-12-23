@@ -4,10 +4,9 @@ import { aimArm, breathe, home, reachArm } from "../arms.ts";
 import { AZIMUTHS, HEIGHTS, LENGTHS } from "../shape.ts";
 
 const RAISED = [0.5, 0.85, 1.05, 1.0, 0.8, 0.5];
-/** The arms on the ground shift their grip one after another. */
-const SHIFT = 0.035;
-const SHIFT_LIFT = 0.03;
-const SHIFT_PHASES: Record<number, number> = { 2: 0, 3: 0.5, 6: 0.25, 7: 0.75 };
+const GRIP_SHIFT = 0.035;
+const GRIP_SHIFT_LIFT = 0.03;
+const GRIP_SHIFT_PHASES: Record<number, number> = { 2: 0, 3: 0.5, 6: 0.25, 7: 0.75 };
 
 export default defineMotion({
   name: { ja: "腕を広げて構える", en: "Spread the arms" },
@@ -24,16 +23,16 @@ export default defineMotion({
     p.add("Siphon", 0.1 * wave(t, 0.1, 2), 0.25 * wave(t, 0.05, 2));
     breathe(p, 0.6 + 0.4 * wave(t, 0, 2));
     AZIMUTHS.forEach((around, i) => {
-      const phase = SHIFT_PHASES[i];
+      const phase = GRIP_SHIFT_PHASES[i];
       if (phase !== undefined) {
         const [left, forward] = home(i, 0.22);
-        const along = SHIFT * wave(t, phase);
+        const along = GRIP_SHIFT * wave(t, phase);
         const lifted = Math.max(0, wave(t, phase - 0.25)) ** 2;
         reachArm(
           p,
           rig,
           i,
-          [left + along * Math.cos(around), HEIGHTS[4] + SHIFT_LIFT * lifted, forward - along * Math.sin(around)],
+          [left + along * Math.cos(around), HEIGHTS[4] + GRIP_SHIFT_LIFT * lifted, forward - along * Math.sin(around)],
           Math.sign(around) * (0.3 + 0.5 * lifted + 0.1 * wave(t, i / 8)),
         );
         return;
