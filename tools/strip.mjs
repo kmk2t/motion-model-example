@@ -13,8 +13,15 @@ const VIEWS = ["side", "front", "top", "quarter"];
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { view: { type: "string", default: "side" } },
+  options: {
+    view: { type: "string", default: "side" },
+    from: { type: "string" },
+    to: { type: "string" },
+  },
 });
+const part = values.from !== undefined || values.to !== undefined;
+const [from, to] = [Number(values.from ?? 0), Number(values.to ?? 1)];
+if (!(from >= 0 && from < to && to <= 1)) throw new Error("--from and --to take 0 to 1, from below to");
 const [creature, motion] = positionals;
 const views = values.view.split(",");
 if (!views.every((v) => VIEWS.includes(v))) throw new Error(`--view takes ${VIEWS.join(", ")}`);
@@ -51,7 +58,7 @@ try {
 
   for (const w of wanted) {
     const wantedCells = ROWS.flatMap((show) =>
-      Array.from({ length: FRAMES }, (_, i) => ({ ...w, show, t: i / (w.loop ? FRAMES : FRAMES - 1) })),
+      Array.from({ length: FRAMES }, (_, i) => ({ ...w, show, t: from + ((to - from) * i) / (w.loop && !part ? FRAMES : FRAMES - 1) })),
     );
     const cells = [];
     await Promise.all(
@@ -64,7 +71,7 @@ try {
         cells.map((src) => `<img src="${src}" width="${CELL.width}" height="${CELL.height}" alt="" />`).join("") +
         "</body>",
     );
-    const name = `${w.creature}-${w.id}${w.view === "side" ? "" : `-${w.view}`}.png`;
+    const name = `${w.creature}-${w.id}${w.view === "side" ? "" : `-${w.view}`}${part ? `-${from}-${to}` : ""}.png`;
     await sheet.screenshot({ path: `${out}/${name}` });
     console.log(`.artifacts/strips/${name}`);
   }
