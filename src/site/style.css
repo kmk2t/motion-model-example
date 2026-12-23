@@ -1,0 +1,402 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --page: light-dark(#f7f6f3, #121316);
+  --panel: light-dark(#e8e6e1, #1c1e22);
+  --button: light-dark(#e3e0d9, #2b2e34);
+  --button-hover: light-dark(#d5d1c8, #3a3e46);
+  --line: light-dark(#c9c5bb, #3a3e46);
+  --text: light-dark(#1c1b19, #f1f0ec);
+  --accent: light-dark(#a85500, #ff9d2e);
+  --on-accent: light-dark(#ffffff, #1c1206);
+  background: var(--page);
+  color: var(--text);
+  accent-color: var(--accent);
+  -webkit-tap-highlight-color: transparent;
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+[hidden],
+body[data-screen="list"] :is(#stage, #controls),
+body[data-screen="detail"] #list,
+body[data-ui="0"] :is(#controls, .time) {
+  display: none;
+}
+
+button,
+select,
+.button {
+  box-sizing: border-box;
+  font: inherit;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 0.625rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--button);
+  color: var(--text);
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--button-hover);
+    }
+  }
+
+  &:active {
+    background: var(--button-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+}
+
+.icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- detail ---- */
+
+body[data-screen="detail"] {
+  block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#stage {
+  flex: 1;
+  min-block-size: 50dvh;
+  position: relative;
+  background: var(--panel);
+  touch-action: none;
+
+  & canvas {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.time {
+  position: absolute;
+  inset-block-end: 0.5rem;
+  inset-inline-start: max(0.75rem, env(safe-area-inset-left, 0px));
+  z-index: 1;
+  pointer-events: none;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+  padding: 0.5rem;
+  padding-block-end: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  padding-inline: max(0.5rem, env(safe-area-inset-left, 0px)) max(0.5rem, env(safe-area-inset-right, 0px));
+
+  & > * {
+    flex-shrink: 0;
+  }
+
+  & .row {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  & select {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  & .motions {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Runs to the edge of the screen, so a cut-off name shows that there is more. */
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    scroll-padding-inline: 0.5rem;
+  }
+
+  & .slider {
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: 3.25rem 1fr 3.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+
+    & input {
+      min-inline-size: 0;
+      min-block-size: 44px;
+      margin: 0;
+    }
+
+    & output {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  & .row .slider {
+    flex: 1;
+    grid-template-columns: auto 1fr 2.25rem;
+    padding-inline-start: 0.5rem;
+  }
+
+  & fieldset {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+
+    & legend {
+      float: inline-start;
+      inline-size: 3.5rem;
+      padding: 0;
+      font-size: 0.875rem;
+    }
+
+    & :is(button, .choice) {
+      flex: 1;
+      min-inline-size: 44px;
+      padding-inline: 0.25rem;
+    }
+  }
+}
+
+/* A radio button that looks like a button. `--on` is how far it is chosen: 0 to 1 while two motions mix. */
+.choice {
+  --on: 0;
+  --share: calc(var(--on) * 100%);
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--accent) var(--share), var(--button));
+  /* The text changes over at once: half-way between the two it could not be read. */
+  color: color-mix(in srgb, var(--on-accent) clamp(0%, (var(--on) - 0.7) * 10000%, 100%), var(--text));
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:has(:checked) {
+    --on: 1;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: -4px;
+  }
+
+  & input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+}
+
+@media (min-width: 60rem), (orientation: landscape) and (max-height: 30rem) {
+  body[data-screen="detail"] {
+    flex-direction: row;
+  }
+
+  .controls {
+    box-sizing: border-box;
+    inline-size: min(24rem, 50%);
+
+    & .motions {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+@media (min-width: 60rem) {
+  .controls {
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+}
+
+/* ---- list ---- */
+
+#list {
+  position: relative;
+  /* Keeps the canvas from adding to the length of the page. */
+  overflow: clip;
+  padding: 0.75rem;
+  padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
+
+  & h1 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  & h2 {
+    font-size: 1rem;
+  }
+
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & a {
+    display: block;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--panel);
+    color: inherit;
+    text-decoration: none;
+    text-align: center;
+
+    & span {
+      display: block;
+      padding: 0.5rem;
+    }
+
+    & .preview {
+      aspect-ratio: 4 / 3;
+      padding: 0;
+    }
+  }
+}
+
+/* The list's one canvas lies over the page and draws into the cards. */
+.layer {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 100lvh;
+  pointer-events: none;
+}
+
+/* ---- code panel ---- */
+
+dialog {
+  box-sizing: border-box;
+  inline-size: min(56rem, 100% - 1rem);
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 1rem);
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--page);
+  color: var(--text);
+  overscroll-behavior: contain;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  & :is(form, header) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  & h2,
+  & h3 {
+    margin: 0;
+    font-size: 1rem;
+    min-inline-size: 0;
+  }
+
+  & h3 {
+    font-size: 0.875rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  /* The short sample keeps its size as far as it can; the file scrolls in the rest. */
+  & section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 0 1 auto;
+    min-block-size: 9rem;
+
+    &[data-part="usage"] {
+      flex-shrink: 0;
+      max-block-size: 42%;
+    }
+  }
+
+  & header button {
+    min-inline-size: 6.5rem;
+
+    &[data-state="copied"] {
+      --button: var(--accent);
+      --button-hover: var(--accent);
+      --text: var(--on-accent);
+    }
+
+    &[data-state="copied"]::before {
+      content: "✓ " / "";
+    }
+  }
+
+  & pre {
+    margin: 0;
+    overflow: auto;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--panel);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    tab-size: 2;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}

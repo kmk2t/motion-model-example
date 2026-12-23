@@ -1,0 +1,30 @@
+{
+  "name": "motion-model-example",
+  "private": true,
+  "description": "3D skeletons and motions for three.js, with a viewer.",
+  "license": "MIT",
+  "homepage": "https://kmk2t.github.io/motion-model-example/",
+  "repository": "github:kmk2t/motion-model-example",
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.29.3",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "strip": "node tools/strip.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/three": "0.187.0",
+    "playwright-core": "1.66.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

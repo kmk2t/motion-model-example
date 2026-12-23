@@ -1,0 +1,20 @@
+{
+  "allow": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BlueOak-1.0.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "Unlicense"
+  ],
+  "exceptions": [
+    {
+      "name": "lightningcss-*",
+      "license": "MPL-2.0",
+      "reason": "The binaries of lightningcss for each platform (which ones are installed depends on the machine). Only the build runs it; its code is not shipped."
+    }
+  ]
+}
