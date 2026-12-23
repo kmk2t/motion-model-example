@@ -4,11 +4,11 @@ import { Pose, wave } from "../../../lib/pose.ts";
 import { breathe, home, reachArm } from "../arms.ts";
 import { HEIGHTS, isLeft } from "../shape.ts";
 
-const REACH = 0.055;
-const PLANTED = 0.66;
-const LIFT = 0.06;
-const PHASES = [0, 0.5, 0.25, 0.75, 0.625, 0.125, 0.875, 0.375];
-const OUT = [0.19, 0.2, 0.2, 0.19];
+const REACH = 0.05;
+const PLANTED = 0.62;
+const LIFT = 0.07;
+const PHASES = [0.75, 0.5, 0.25, 0, 0.375, 0.125, 0.875, 0.625];
+const OUT = [0.22, 0.245, 0.245, 0.22];
 
 export default defineMotion({
   name: { ja: "腕ではう", en: "Crawl" },
@@ -23,11 +23,12 @@ export default defineMotion({
     p.add("Mantle1", 0.08 * wave(t, 0.15, 2), -0.1 * wave(t, 0.5));
     p.add("Mantle2", 0.1 * wave(t, 0.28, 2), -0.12 * wave(t, 0.62));
     breathe(p, 0.5 + 0.5 * wave(t, 0, 2));
+    p.add("Siphon", 0.1 * wave(t, 0.1, 2), 0.25 * wave(t, 0.05, 2));
     PHASES.forEach((phase, i) => {
       const step = stride(t - phase, REACH, PLANTED, LIFT, 0, 0, 0);
       const [left, forward] = home(i, OUT[i % 4]!);
       const side = isLeft(i) ? 1 : -1;
-      reachArm(p, rig, i, [left, HEIGHTS[4] + step.high, forward + step.ahead], side * (0.25 + 0.75 * (step.high / LIFT) + 0.15 * wave(t, phase)));
+      reachArm(p, rig, i, [left, HEIGHTS[4] + step.high, forward + step.ahead], side * (0.12 + 0.6 * (step.high / LIFT) + 0.1 * wave(t, phase)));
     });
     return p;
   },

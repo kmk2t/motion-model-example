@@ -28,12 +28,13 @@ const leg = (pair: "F" | "M" | "H", parent: string, joints: Point[]): LimbSpec =
 const legSkin = (pair: string): TubeSpec => ({
   color: DARK,
   rings: [
-    ["Femur" + pair, 0.0075, 0.0075],
-    ["Femur" + pair, 0.009, 0.009, { along: 0.55 }],
-    ["Tibia" + pair, 0.0055, 0.0055],
-    ["Tarsus" + pair, 0.004, 0.004],
+    ["Femur" + pair, 0.011, 0.011],
+    ["Femur" + pair, 0.013, 0.012, { along: 0.55 }],
+    ["Tibia" + pair, 0.008, 0.008],
+    ["Tibia" + pair, 0.0105, 0.008, { along: 0.8 }],
+    ["Tarsus" + pair, 0.0055, 0.0055],
   ],
-  end: [0.0022, 0.0022],
+  end: [0.003, 0.003],
 });
 
 export default defineCreature({
@@ -57,9 +58,9 @@ export default defineCreature({
     limbs: [
       leg("F", "Chest", [
         [0.026, 0.045, 0.045],
-        [0.075, 0.068, 0.08],
-        [0.098, 0.018, 0.102],
-        [0.12, 0.004, 0.128],
+        [0.082, 0.068, 0.07],
+        [0.108, 0.018, 0.088],
+        [0.134, 0.004, 0.108],
       ]),
       leg("M", "Chest", [
         [0.03, 0.043, 0.008],

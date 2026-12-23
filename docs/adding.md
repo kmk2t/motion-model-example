@@ -77,7 +77,7 @@ A change to the shared `src/lib/` goes in its own commit, with all checks passin
 
 ## Reading a strip
 
-`pnpm strip <id> <name>` writes `.artifacts/strips/<id>-<name>.png`: eight moments of the motion seen from the left side (the creature faces left), bones on the top row and body on the bottom row. A looping motion is cut into eighths; the others are shown from the first pose to the last. Without arguments every motion is drawn. `--view top` (or `front`, `quarter`, several joined by commas) draws other sides, for example `pnpm strip fish swim --view side,top`; swimmers that bend sideways are best seen from the top.
+`pnpm strip <id> <name>` writes `.artifacts/strips/<id>-<name>.png`: eight moments of the motion seen from the left side (the creature faces left), bones on the top row and body on the bottom row. A looping motion is cut into eighths; the others are shown from the first pose to the last. Without arguments every motion is drawn. `--view top` (or `front`, `quarter`, several joined by commas) draws other sides, for example `pnpm strip fish swim --view side,top`; swimmers that bend sideways are best seen from the top. `--from 0.3 --to 0.6` draws eight moments of that part only, into `<id>-<name>-0.3-0.6.png`, to look closely at a quick move such as a jump.
 
 Look for:
 

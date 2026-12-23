@@ -21,8 +21,8 @@ export default defineCreature({
     ],
     extra: [
       { name: "Rump", parent: "Hips", from: [0, 0.055, -0.1], to: [0, 0.062, -0.085] },
-      { name: "Throat", parent: "Head", from: [0, 0.098, 0.05], to: [0, 0.082, 0.095] },
-      ...sides.map(([side, s]): ExtraSpec => ({ name: "Eye" + side, parent: "Head", from: [0.028 * s, 0.128, 0.083], to: [0.04 * s, 0.148, 0.084] })),
+      { name: "Throat", parent: "Head", from: [0, 0.09, 0.122], to: [0, 0.078, 0.062] },
+      ...sides.map(([side, s]): ExtraSpec => ({ name: "Eye" + side, parent: "Head", from: [0.03 * s, 0.118, 0.04], to: [0.034 * s, 0.14, 0.084] })),
       ...sides.map(([side, s]): ExtraSpec => ({ name: "Pupil" + side, parent: "Eye" + side, from: [0.047 * s, 0.14, 0.09], to: [0.052 * s, 0.14, 0.093] })),
     ],
     limbs: [
@@ -70,12 +70,19 @@ export default defineCreature({
         ["Hips", 0.03, 0.018, { up: -0.022 }],
         ["Spine1", 0.047, 0.024, { up: -0.026 }],
         ["Chest", 0.046, 0.022, { up: -0.024 }],
-        ["Head", 0.04, 0.012, { up: -0.022 }],
+        ["Throat", 0.036, 0.017, { along: 0.8 }],
+        ["Throat", 0.03, 0.014, { along: 0.35 }],
         ["Head", 0.01, 0.006, { along: 0.9, up: -0.012 }],
       ],
     },
-    { color: BELLY, rings: [["Throat", 0.024, 0.012], ["Throat", 0.03, 0.02, { along: 0.5 }]], end: [0.012, 0.007] },
-    { color: DARK, rings: [["Eye", 0.022, 0.022], ["Eye", 0.022, 0.022, { along: 0.5 }]], end: [0.012, 0.012] },
+    {
+      color: DARK,
+      rings: [
+        ["Eye", 0.02, 0.02, { along: 1, out: -0.006, up: -0.011 }],
+        ["Eye", 0.022, 0.022, { along: 1 }],
+        ["Eye", 0.012, 0.012, { along: 1, out: 0.006, up: 0.009 }],
+      ],
+    },
     { color: EYE, rings: [["Pupil", 0.014, 0.014, { along: -1.2 }]], end: [0.011, 0.011] },
     { color: PUPIL, rings: [["Pupil", 0.008, 0.004, { along: -0.1 }]], end: [0.006, 0.003] },
     {
@@ -85,10 +92,11 @@ export default defineCreature({
         ["Thigh", 0.026, 0.027, { along: 0.35 }],
         ["Shin", 0.012, 0.012],
         ["Shin", 0.015, 0.015, { along: 0.35 }],
-        ["Foot", 0.008, 0.007],
-        ["Toes", 0.014, 0.005],
+        ["Foot", 0.009, 0.008],
+        ["Toes", 0.012, 0.006],
+        ["Toes", 0.027, 0.003, { along: 0.65 }],
       ],
-      end: [0.024, 0.003],
+      end: [0.012, 0.002],
     },
     {
       color: DARK,
