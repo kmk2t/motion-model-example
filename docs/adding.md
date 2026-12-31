@@ -63,13 +63,13 @@ The test name is `<creature>/<motion> > passes the <check> check`, and the messa
 
 ### Changes between motions
 
-[`tests/changes.test.ts`](../tests/changes.test.ts) plays every motion of a creature with feet, changes to every other one at three moments, and measures the feet for 1.5 seconds. The test name is `changing the motion of the <creature> > keeps the feet where they stand when <motion> is left`, and each line of the message names the motion changed to, the moment and what went over.
+[`tests/changes.ts`](../tests/changes.ts) plays every motion of a creature with feet, changes to every other one at every 0.05 seconds of it, and measures the feet for up to 1.5 seconds, until the next motion plays alone. The work is shared by the files `tests/changes.1.test.ts` to `changes.6.test.ts`, which run side by side; a new motion needs no change there. The test name is `changing the motion of the <creature> > keeps the feet where they stand when <motion> is left`, and each line of the message names the motion changed to, what went over, and by how much at which moments: `to sit: sink, of the leg: 3.7% at 0.80 s, 7.8% at 0.85 s`.
 
 | Measure | Fails when a change adds more than | Look at |
 | --- | --- | --- |
 | `slip` | 3% of the leg in one frame, for a foot on the ground. | A foot that the motion holds lower than 1% of the leg while it moves: lift it higher. |
 | `slide` | 5% of the leg in one stay on the ground. | The same, and `travel` of the motion. |
-| `sink` | 3% of the leg below the ground. | Heel and toe angles of a foot in the air, `p.move` at the start of the motion. |
+| `sink` | 3% of the leg below the ground. | Heel and toe angles of a foot in the air, `p.move` at the start of the motion. Any other part, such as a wing tip, that is about half a turn away from where the next motion has it: it may take the way through the ground. |
 
 Each is compared with what the two motions do when they play alone, so a motion that scrapes the ground on purpose does not fail. A motion that ends lying with its feet let go of (`p.loose`) is not left. A foot that is let go of is not measured.
 
