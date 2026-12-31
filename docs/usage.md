@@ -56,7 +56,7 @@ mixer.play(walk);
 | `mixer.motion`, `mixer.time` | What plays, and how many seconds into it. A motion that does not loop stops at its end. |
 | `mixer.speed` | Metres per second at this moment. |
 
-During a change the feet are not mixed like the rest of the body. A foot on the ground stays on its spot of the ground until the next motion lifts it; if that motion keeps it down, or the leg cannot reach the spot any more, the foot takes a short step. A cycle is entered at the moment where its feet are nearest to where they are, and two cycles (walk and run) stay in step while they mix. Creatures without feet are mixed bone by bone.
+During a change the feet are not mixed like the rest of the body. A foot on the ground stays on its spot of the ground until the next motion lifts it; if that motion keeps it down, or the leg cannot reach the spot any more, the foot takes a short step. A foot in the air comes down once the leg reaches the place to land on, and goes along with the body until then. A cycle is entered at the moment where its feet are nearest to where they are, and two cycles (walk and run) stay in step while they mix. Creatures without feet are mixed bone by bone.
 
 Move the model by exactly what `update` returns. A foot on the ground is held against that distance, so any other speed makes it slide.
 

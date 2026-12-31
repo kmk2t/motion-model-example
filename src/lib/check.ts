@@ -122,15 +122,18 @@ function slip(rig: Rig, motion: Motion, samples: number, scale: number): CheckRe
   return { id: "slip", label: "planted foot slip (m)", value: worst, limit: scale * 0.02 };
 }
 
+// These read the world matrices as they are: update them first.
+const headOf = (rig: Rig, name: string) => new Vector3().setFromMatrixPosition(rig.nodes.get(name)!.matrixWorld);
+
 function footTip(rig: Rig, names: string[]): Vector3 {
   const toes = names[3];
-  if (toes) return rig.nodes.get(toes)!.getWorldPosition(new Vector3());
+  if (toes) return headOf(rig, toes);
   return tipOf(rig, names[2]!);
 }
 
 function tipOf(rig: Rig, name: string): Vector3 {
   const bone = rig.bones.get(name)!;
-  return rig.nodes.get(name)!.localToWorld(bone.tail.clone().sub(bone.head));
+  return bone.tail.clone().sub(bone.head).applyMatrix4(rig.nodes.get(name)!.matrixWorld);
 }
 
 function ground(rig: Rig, motion: Motion, samples: number, scale: number): CheckResult {
@@ -146,8 +149,8 @@ function ground(rig: Rig, motion: Motion, samples: number, scale: number): Check
 function depth(rig: Rig): number {
   const parents = new Set([...rig.bones.values()].map((b) => b.parent));
   let deepest = 0;
-  for (const [name, node] of rig.nodes) {
-    deepest = Math.max(deepest, -node.getWorldPosition(new Vector3()).y);
+  for (const name of rig.nodes.keys()) {
+    deepest = Math.max(deepest, -headOf(rig, name).y);
     if (!parents.has(name)) deepest = Math.max(deepest, -tipOf(rig, name).y);
   }
   return deepest;
@@ -158,6 +161,8 @@ export interface Playing {
   play(motion: Motion): void;
   update(dt: number): number;
   readonly pose?: { short: number; legs?: Record<string, { loose: number }> };
+  /** True when nothing is left of a change: what shows is the motion alone. */
+  readonly settled?: boolean;
 }
 
 export interface Played {
@@ -174,28 +179,40 @@ export interface Played {
 /** A foot counts as on the ground below this height, as a ratio of the leg. */
 const ON_GROUND = 0.01;
 
+/** A foot that moves less than this in a frame stands still (m). */
+const STILL = 1e-7;
+
 /**
  * Plays `plan` (motions and how many seconds each stays) frame by frame and
- * measures the feet from the first change on.
+ * measures the feet from the first change on. It stops early once the last
+ * motion is there alone and no foot is still in a stay that slid: what follows
+ * is what that motion does by itself.
  */
 export function playThrough(rig: Rig, player: Playing, plan: readonly (readonly [Motion, number])[], fps = 60): Played {
   const limbs = rig.limbs.filter((l) => l.steps);
   const rest = limbs.map(({ bones }) => (bones[3] ? rig.bones.get(bones[3])!.head.y : rig.bones.get(bones[2])!.tail.y));
   const played: Played = { slip: 0, slide: 0, sink: 0, short: 0 };
   const stays: (Vector3 | undefined)[][] = limbs.map(() => []);
+  const slidInThisStay = limbs.map(() => false);
   let distance = 0;
   let measuredFrom = 0;
   plan.forEach(([motion, seconds], part) => {
     player.play(motion);
     if (part === 1) measuredFrom = stays[0]?.length ?? 0;
+    const lastChange = part === plan.length - 1 && motion !== plan[part - 1]?.[0];
     for (let frame = 0; frame < Math.round(seconds * fps); frame++) {
+      const over = lastChange && frame > 0 && !!player.settled;
+      if (over && !slidInThisStay.includes(true)) break;
       distance += player.update(1 / fps);
       rig.root.updateMatrixWorld(true);
       limbs.forEach(({ bones }, i) => {
         const tip = footTip(rig, bones);
         const held = !player.pose?.legs?.[bones[0]!]?.loose;
         const onGround = held && tip.y - rest[i]! < ON_GROUND * rig.leg;
+        const before = stays[i]!.at(-1);
         stays[i]!.push(onGround ? tip.setY(0).setZ(tip.z + distance) : undefined);
+        if (!onGround) slidInThisStay[i] = false;
+        else if (part && !over && before && before.distanceTo(tip) > STILL) slidInThisStay[i] = true;
       });
       if (!part) continue;
       played.sink = Math.max(played.sink, depth(rig));
