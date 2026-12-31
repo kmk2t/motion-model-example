@@ -1,35 +1,51 @@
 import { defineCreature } from "../../lib/motion.ts";
 import type { ExtraSpec, Point } from "../../lib/rig.ts";
+import type { TubeSpec } from "../../lib/skin.ts";
 
 const BLACK = "#1f2630";
+const BACK = "#2c3643";
 const WHITE = "#eef0ea";
 const YELLOW = "#f0b63a";
+const CREAM = "#f3dc9a";
 const ORANGE = "#e27a2e";
+const EYE_RING = "#dfe3e0";
 const EYE = "#0d0d10";
 
 const eye = (side: "L" | "R", sign: number): ExtraSpec => {
-  const at = (x: number): Point => [x * sign, 0.775, 0.075];
-  return { name: "Eye" + side, parent: "Head", from: at(0.055), to: at(0.08) };
+  const at = (x: number): Point => [x * sign, 0.777, 0.066];
+  return { name: "Eye" + side, parent: "Head", from: at(0.05), to: at(0.069) };
 };
+
+/** The yellow patch behind the cheek; it runs down the neck and fades into the chest. */
+const cheek = (sign: 1 | -1): TubeSpec => ({
+  color: YELLOW,
+  rings: [
+    ["Head", 0.004, 0.008, { out: 0.064 * sign, up: 0.026, ahead: 0.006 }],
+    ["Head", 0.012, 0.022, { out: 0.071 * sign, up: 0.004, ahead: 0.004 }],
+    ["Neck1", 0.012, 0.024, { out: 0.071 * sign, up: 0.05, ahead: 0.018 }],
+    ["Neck1", 0.01, 0.018, { out: 0.071 * sign, up: 0.012, ahead: 0.042 }],
+    ["Neck1", 0.004, 0.008, { out: 0.064 * sign, up: -0.02, ahead: 0.068 }],
+  ],
+});
 
 export default defineCreature({
   name: { ja: "ペンギン", en: "Penguin" },
   rig: {
     spine: [
-      ["Hips", [0, 0.23, -0.01]],
-      ["Spine1", [0, 0.36, 0]],
-      ["Chest", [0, 0.52, 0.005]],
-      ["Neck1", [0, 0.66, 0.01]],
-      ["Head", [0, 0.755, 0.02]],
-      [null, [0, 0.765, 0.11]],
+      ["Hips", [0, 0.2, -0.01]],
+      ["Spine1", [0, 0.34, 0]],
+      ["Chest", [0, 0.5, 0.005]],
+      ["Neck1", [0, 0.655, 0.01]],
+      ["Head", [0, 0.755, 0.018]],
+      [null, [0, 0.765, 0.1]],
     ],
     tail: [
-      ["Tail1", [0, 0.19, -0.11]],
-      [null, [0, 0.1, -0.22]],
+      ["Tail1", [0, 0.15, -0.1]],
+      [null, [0, 0.05, -0.2]],
     ],
     extra: [
-      { name: "Beak", parent: "Head", from: [0, 0.762, 0.095], to: [0, 0.75, 0.22] },
-      { name: "BeakLow", parent: "Head", from: [0, 0.74, 0.095], to: [0, 0.74, 0.195] },
+      { name: "Beak", parent: "Head", from: [0, 0.764, 0.085], to: [0, 0.75, 0.205] },
+      { name: "BeakLow", parent: "Head", from: [0, 0.746, 0.085], to: [0, 0.742, 0.185] },
       eye("L", 1),
       eye("R", -1),
     ],
@@ -37,11 +53,11 @@ export default defineCreature({
       {
         bones: ["Thigh", "Shin", "Foot", "Toes"],
         joints: [
-          [0.07, 0.21, -0.01],
-          [0.08, 0.145, 0.065],
-          [0.085, 0.055, -0.012],
-          [0.09, 0.016, 0.035],
-          [0.105, 0.012, 0.14],
+          [0.066, 0.195, -0.005],
+          [0.078, 0.135, 0.06],
+          [0.082, 0.052, 0],
+          [0.088, 0.018, 0.042],
+          [0.1, 0.012, 0.118],
         ],
         parent: "Hips",
         steps: true,
@@ -49,10 +65,10 @@ export default defineCreature({
       {
         bones: ["Arm", "Fore", "Hand"],
         joints: [
-          [0.14, 0.56, 0],
-          [0.185, 0.43, -0.035],
-          [0.205, 0.32, -0.02],
-          [0.21, 0.23, -0.02],
+          [0.098, 0.575, 0],
+          [0.166, 0.45, -0.02],
+          [0.192, 0.33, -0.024],
+          [0.2, 0.225, -0.03],
         ],
         parent: "Chest",
         steps: false,
@@ -63,50 +79,93 @@ export default defineCreature({
     {
       color: BLACK,
       rings: [
-        ["Hips", 0.07, 0.07, { up: -0.09 }],
-        ["Hips", 0.15, 0.13],
-        ["Spine1", 0.175, 0.15],
-        ["Chest", 0.14, 0.12],
-        ["Neck1", 0.085, 0.08],
-        ["Head", 0.08, 0.082],
-        ["Head", 0.066, 0.068, { along: 0.6 }],
-        ["Head", 0.022, 0.024, { along: 1 }],
+        ["Hips", 0.06, 0.055, { up: -0.115, ahead: -0.01 }],
+        ["Hips", 0.125, 0.11, { up: -0.075 }],
+        ["Hips", 0.162, 0.14],
+        ["Spine1", 0.178, 0.152],
+        ["Chest", 0.152, 0.128],
+        ["Chest", 0.118, 0.105, { along: 0.55 }],
+        ["Neck1", 0.082, 0.08],
+        ["Neck1", 0.074, 0.074, { along: 0.45 }],
+        ["Head", 0.079, 0.083],
+        ["Head", 0.069, 0.071, { along: 0.55 }],
+        ["Head", 0.026, 0.028, { along: 1 }],
+      ],
+    },
+    {
+      // A lighter sheen down the back, so that turns of the body show from behind.
+      color: BACK,
+      rings: [
+        ["Hips", 0.05, 0.02, { up: -0.06, ahead: -0.1 }],
+        ["Hips", 0.1, 0.03, { ahead: -0.118 }],
+        ["Spine1", 0.112, 0.03, { ahead: -0.13 }],
+        ["Chest", 0.09, 0.03, { ahead: -0.106 }],
+        ["Neck1", 0.03, 0.02, { ahead: -0.064 }],
       ],
     },
     {
       color: WHITE,
       rings: [
-        ["Hips", 0.06, 0.03, { ahead: 0.07, up: -0.07 }],
-        ["Hips", 0.12, 0.05, { ahead: 0.095 }],
-        ["Spine1", 0.14, 0.055, { ahead: 0.11 }],
-        ["Chest", 0.11, 0.045, { ahead: 0.09 }],
-        ["Neck1", 0.055, 0.025, { ahead: 0.068 }],
+        ["Hips", 0.05, 0.03, { ahead: 0.05, up: -0.112 }],
+        ["Hips", 0.108, 0.05, { ahead: 0.078, up: -0.07 }],
+        ["Hips", 0.138, 0.055, { ahead: 0.1 }],
+        ["Spine1", 0.15, 0.058, { ahead: 0.112 }],
+        ["Chest", 0.126, 0.05, { ahead: 0.094 }],
+        ["Chest", 0.094, 0.04, { ahead: 0.08, along: 0.55 }],
+      ],
+      end: [0.05, 0.02],
+    },
+    {
+      color: CREAM,
+      rings: [
+        ["Chest", 0.06, 0.012, { ahead: 0.121, along: 0.3 }],
+        ["Chest", 0.074, 0.02, { ahead: 0.103, along: 0.6 }],
+        ["Neck1", 0.058, 0.022, { ahead: 0.066, up: 0.004 }],
+        ["Neck1", 0.03, 0.01, { ahead: 0.064, up: 0.03 }],
       ],
     },
-    { color: YELLOW, rings: [["Neck1", 0.092, 0.03, { up: 0.015 }], ["Neck1", 0.086, 0.04, { up: 0.055 }]] },
-    { color: BLACK, rings: [["Beak", 0.028, 0.02]], end: [0.005, 0.004] },
-    { color: ORANGE, rings: [["BeakLow", 0.022, 0.009]], end: [0.004, 0.003] },
-    { color: WHITE, rings: [["Eye", 0.014, 0.014]], end: [0.01, 0.01] },
-    { color: EYE, rings: [["Eye", 0.007, 0.007, { along: 0.9 }]], end: [0.004, 0.004] },
-    { color: BLACK, rings: [["Tail1", 0.07, 0.03]], end: [0.015, 0.006] },
+    cheek(1),
+    cheek(-1),
+    { color: BLACK, rings: [["Beak", 0.026, 0.019], ["Beak", 0.015, 0.013, { along: 0.55 }]], end: [0.004, 0.004] },
+    { color: ORANGE, rings: [["BeakLow", 0.021, 0.01], ["BeakLow", 0.012, 0.007, { along: 0.55 }]], end: [0.003, 0.003] },
+    { color: EYE_RING, rings: [["Eye", 0.0145, 0.0145]], end: [0.0115, 0.0115] },
+    { color: EYE, rings: [["Eye", 0.0085, 0.0085, { along: 0.9 }], ["Eye", 0.007, 0.007, { along: 1.12 }]] },
+    { color: BLACK, rings: [["Tail1", 0.065, 0.035], ["Tail1", 0.045, 0.016, { along: 0.5 }]], end: [0.018, 0.005] },
     {
+      // Starts well inside the chest, so that no gap opens when the flipper lifts.
       color: BLACK,
       across: [0, 0, 1],
       rings: [
-        ["Arm", 0.045, 0.022],
-        ["Fore", 0.055, 0.016],
-        ["Hand", 0.038, 0.01],
+        ["Arm", 0.046, 0.034],
+        ["Arm", 0.054, 0.026, { along: 0.45 }],
+        ["Fore", 0.058, 0.017],
+        ["Hand", 0.046, 0.011],
+        ["Hand", 0.03, 0.008, { along: 0.6 }],
       ],
-      end: [0.008, 0.004],
+      end: [0.01, 0.004],
+    },
+    {
+      // Feathers over the thigh and the shin: only the feet stick out.
+      color: BLACK,
+      rings: [
+        ["Thigh", 0.06, 0.065],
+        ["Shin", 0.056, 0.056],
+        ["Shin", 0.042, 0.042, { along: 0.55 }],
+        ["Shin", 0.03, 0.03, { along: 0.85 }],
+      ],
     },
     {
       color: ORANGE,
       rings: [
-        ["Shin", 0.03, 0.03],
-        ["Foot", 0.026, 0.022],
-        ["Toes", 0.042, 0.014],
+        ["Shin", 0.021, 0.021, { along: 0.7 }],
+        ["Foot", 0.022, 0.021],
+        ["Toes", 0.038, 0.014],
       ],
-      end: [0.055, 0.008],
+      end: [0.05, 0.007],
     },
+    ...[-0.036, 0, 0.036].map((out): TubeSpec => ({
+      color: ORANGE,
+      rings: [["Toes", 0.012, 0.008, { along: 0.45, out: 0.5 * out }], ["Toes", 0.011, 0.008, { along: 1, out }], ["Toes", 0.003, 0.003, { along: 1.22, out: 1.15 * out }]],
+    })),
   ],
 });
