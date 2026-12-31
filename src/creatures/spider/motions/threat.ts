@@ -23,7 +23,9 @@ export default defineMotion({
     const up = track(t, [[0.13, 0], [0.24, 1.12], [0.31, 1], [0.8, 1], [0.94, 0]]);
     const feint = bump(t, 0.6, 0.07);
     const held = track(t, [[0.26, 0], [0.36, 1], [0.76, 1], [0.84, 0]]);
-    const sway = held * wave(t, 0, 4);
+    /** The legs stop swaying and strike together. */
+    const calm = held * (1 - Math.min(1, feint));
+    const sway = calm * wave(t, 0, 4);
     const tremble = held * wave(t, 0, 20);
 
     p.move = [0.05 * leg * sway, leg * (0.16 * up - 0.12 * dip - 0.03 * feint), leg * (-0.2 * up + 0.05 * dip + 0.26 * feint)];
@@ -31,7 +33,7 @@ export default defineMotion({
     p.add("Abdomen1", 0.42 * up - 0.12 * feint, -0.06 * sway);
     p.add("Head", -0.08 * up);
     for (const [side, sign] of SIDES) {
-      p.add("Fang" + side, -0.75 * up + 0.5 * feint, 0, -sign * 0.5 * up);
+      p.add("Fang" + side, -0.95 * up + 0.5 * feint, 0, -sign * 0.75 * up);
       p.add("Palp" + side, -0.75 * up + 0.12 * sign * tremble + 0.3 * feint, 0, -sign * 0.2 * up);
       for (const pair of PAIRS) {
         const name = `Femur${pair}${side}`;
@@ -45,7 +47,7 @@ export default defineMotion({
         const raised = track(t, [[0.12 + late, 0], [0.23 + late, 1], [0.79 + 2 * late, 1], [0.92 + 2 * late, 0]]);
         p.feet[name] = new Foot(0, leg * 0.35 * raised);
         p.loose[name] = raised;
-        const wag = 0.12 * sign * held * wave(t, 0.03 * pair, 4) + 0.02 * tremble - 0.4 * feint;
+        const wag = 0.12 * sign * calm * wave(t, 0.03 * pair, 4) + 0.02 * tremble - 0.4 * feint;
         aimLeg(p, rig, pair, side, aims.map(([out, high], i): Aim => [out - 0.2 * feint, high + wag * (1 + 0.35 * i)]));
       }
     }

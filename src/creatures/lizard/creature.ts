@@ -10,11 +10,12 @@ const LIMB = "#6d7f35";
 const CLAW = "#3f4a22";
 const BELLY = "#e0d9a6";
 const DEWLAP = "#e0642c";
+const MOUTH = "#c4625f";
 const EYE = "#14130c";
 
 const eye = (side: "L" | "R", sign: number): ExtraSpec => {
-  const at = (x: number): Point => [x * sign, 0.0685, 0.115];
-  return { name: "Eye" + side, parent: "Head", from: at(0.013), to: at(0.0222) };
+  const at = (x: number): Point => [x * sign, 0.0665, 0.115];
+  return { name: "Eye" + side, parent: "Head", from: at(0.013), to: at(0.0218) };
 };
 
 /** A pale line along one flank: it shows from the side how the trunk bends. */
@@ -149,9 +150,19 @@ export default defineCreature({
       ],
       end: [0.001, 0.001],
     },
-    { color: BELLY, rings: [["Jaw", 0.022, 0.007], ["Jaw", 0.015, 0.006, { along: 0.6 }]], end: [0.005, 0.0025] },
-    { color: DEWLAP, rings: [["Dewlap", 0.002, 0.003], ["Dewlap", 0.003, 0.016, { along: 0.5 }]], end: [0.001, 0.002] },
-    { color: EYE, rings: [["Eye", 0.0068, 0.0065], ["Eye", 0.0066, 0.0063, { along: 0.6 }]], end: [0.0035, 0.0035] },
+    { color: BELLY, rings: [["Jaw", 0.022, 0.0085], ["Jaw", 0.015, 0.0075, { along: 0.6 }]], end: [0.006, 0.004] },
+    { color: MOUTH, rings: [["Jaw", 0.017, 0.002, { along: 0.1, up: 0.0085 }], ["Jaw", 0.0115, 0.002, { along: 0.62, up: 0.007 }], ["Jaw", 0.004, 0.0015, { along: 0.95, up: 0.004 }]] },
+    {
+      // Wide at the throat: swung down, it opens as a fan that stays joined to the neck.
+      color: DEWLAP,
+      rings: [
+        ["Dewlap", 0.003, 0.014, { up: 0.014 }],
+        ["Dewlap", 0.0028, 0.013, { along: 0.45, up: 0.009 }],
+        ["Dewlap", 0.0022, 0.008, { along: 0.8, up: 0.003 }],
+      ],
+      end: [0.001, 0.002],
+    },
+    { color: EYE, rings: [["Eye", 0.0062, 0.006], ["Eye", 0.006, 0.0058, { along: 0.6 }]], end: [0.0032, 0.0032] },
     {
       color: LIMB,
       rings: [

@@ -12,19 +12,20 @@ const EYE_RING = "#dfe3e0";
 const EYE = "#0d0d10";
 
 const eye = (side: "L" | "R", sign: number): ExtraSpec => {
-  const at = (x: number): Point => [x * sign, 0.777, 0.066];
-  return { name: "Eye" + side, parent: "Head", from: at(0.05), to: at(0.069) };
+  const at = (x: number): Point => [x * sign, 0.777, 0.062];
+  return { name: "Eye" + side, parent: "Head", from: at(0.05), to: at(0.0665) };
 };
 
-/** The yellow patch behind the cheek; it runs down the neck and fades into the chest. */
+/** The yellow patch behind the cheek, running down to the chest. It lies 3 mm over the neck: a marking, not a strap. */
 const cheek = (sign: 1 | -1): TubeSpec => ({
   color: YELLOW,
   rings: [
-    ["Head", 0.004, 0.008, { out: 0.064 * sign, up: 0.026, ahead: 0.006 }],
-    ["Head", 0.012, 0.022, { out: 0.071 * sign, up: 0.004, ahead: 0.004 }],
-    ["Neck1", 0.012, 0.024, { out: 0.071 * sign, up: 0.05, ahead: 0.018 }],
-    ["Neck1", 0.01, 0.018, { out: 0.071 * sign, up: 0.012, ahead: 0.042 }],
-    ["Neck1", 0.004, 0.008, { out: 0.064 * sign, up: -0.02, ahead: 0.068 }],
+    ["Head", 0.004, 0.007, { out: 0.0643 * sign, up: 0.027, ahead: -0.004 }],
+    ["Head", 0.008, 0.02, { out: 0.0684 * sign, up: 0.002, ahead: -0.006 }],
+    ["Neck1", 0.008, 0.022, { out: 0.0665 * sign, along: 0.75 }],
+    ["Neck1", 0.008, 0.02, { out: 0.064 * sign, along: 0.45, ahead: 0.008 }],
+    ["Neck1", 0.008, 0.015, { out: 0.0678 * sign, along: 0.2, ahead: 0.02 }],
+    ["Neck1", 0.004, 0.006, { out: 0.0733 * sign, ahead: 0.032 }],
   ],
 });
 
@@ -116,19 +117,20 @@ export default defineCreature({
       end: [0.05, 0.02],
     },
     {
+      // Follows the shape of the chest and the neck, a little ahead of them.
       color: CREAM,
       rings: [
-        ["Chest", 0.06, 0.012, { ahead: 0.121, along: 0.3 }],
-        ["Chest", 0.074, 0.02, { ahead: 0.103, along: 0.6 }],
-        ["Neck1", 0.058, 0.022, { ahead: 0.066, up: 0.004 }],
-        ["Neck1", 0.03, 0.01, { ahead: 0.064, up: 0.03 }],
+        ["Chest", 0.07, 0.034, { ahead: 0.084, along: 0.28 }],
+        ["Chest", 0.082, 0.04, { ahead: 0.083, along: 0.55 }],
+        ["Neck1", 0.074, 0.072, { ahead: 0.012 }],
+        ["Neck1", 0.058, 0.066, { ahead: 0.011, along: 0.45 }],
       ],
     },
     cheek(1),
     cheek(-1),
     { color: BLACK, rings: [["Beak", 0.026, 0.019], ["Beak", 0.015, 0.013, { along: 0.55 }]], end: [0.004, 0.004] },
     { color: ORANGE, rings: [["BeakLow", 0.021, 0.01], ["BeakLow", 0.012, 0.007, { along: 0.55 }]], end: [0.003, 0.003] },
-    { color: EYE_RING, rings: [["Eye", 0.0145, 0.0145]], end: [0.0115, 0.0115] },
+    { color: EYE_RING, rings: [["Eye", 0.0125, 0.0125]], end: [0.0105, 0.0105] },
     { color: EYE, rings: [["Eye", 0.0085, 0.0085, { along: 0.9 }], ["Eye", 0.007, 0.007, { along: 1.12 }]] },
     { color: BLACK, rings: [["Tail1", 0.065, 0.035], ["Tail1", 0.045, 0.016, { along: 0.5 }]], end: [0.018, 0.005] },
     {
@@ -148,8 +150,8 @@ export default defineCreature({
       // Feathers over the thigh and the shin: only the feet stick out.
       color: BLACK,
       rings: [
-        ["Thigh", 0.06, 0.065],
-        ["Shin", 0.056, 0.056],
+        ["Thigh", 0.058, 0.06],
+        ["Shin", 0.05, 0.05, { ahead: -0.018, out: 0.004 }],
         ["Shin", 0.042, 0.042, { along: 0.55 }],
         ["Shin", 0.03, 0.03, { along: 0.85 }],
       ],

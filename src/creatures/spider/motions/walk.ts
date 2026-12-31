@@ -5,7 +5,7 @@ import { createRig } from "../../../lib/rig.ts";
 import creature from "../creature.ts";
 import { PAIRS, SIDES } from "../legs.ts";
 
-const REACH = 0.27;
+const REACH = 0.25;
 const PLANTED = 0.6;
 const LIFT = 0.24;
 /** The legs of a side step one after the other from the back, as a share of the cycle. */

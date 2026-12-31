@@ -54,7 +54,7 @@ export default defineMotion({
 
     const home = RETREAT + 2 * STEPS_BACK * STEP;
     const way = flow(time, [[0.04, 0], [CROUCHED, -0.24], [PUSH, -0.26], [LEAVE, 0.16], [LAND, FAR - 0.06], [SUNK, FAR + 0.1], [BITTEN, FAR], [RETREAT, FAR], [RETREAT + 0.1, FAR * 0.86], [home - 0.1, FAR * 0.12], [home + 0.08, 0]]);
-    const rise = flow(time, [[0.04, 0], [CROUCHED, -0.15], [PUSH, -0.16], [LEAVE, 0.2], [LAND, 0.02], [SUNK, -0.16], [BITTEN, 0.02], [RETREAT, 0], [RETREAT + 0.1, 0.05], [home - 0.1, 0.05], [home + 0.1, 0]]);
+    const rise = flow(time, [[0.04, 0], [CROUCHED, -0.2], [PUSH, -0.21], [LEAVE, 0.2], [LAND, 0.02], [SUNK, -0.19], [BITTEN, 0.02], [RETREAT, 0], [RETREAT + 0.1, 0.05], [home - 0.1, 0.05], [home + 0.1, 0]]);
     const air = Math.max(0, Math.min(1, (time - LEAVE) / (LAND - LEAVE)));
     p.move = [0, leg * (rise + HIGH * 4 * air * (1 - air)), leg * way];
 
@@ -68,8 +68,9 @@ export default defineMotion({
     const strike = track(time, [[PUSH, 0], [LEAVE + 0.05, 1], [LAND - 0.02, 1], [SUNK, -0.3], [BITTEN - 0.06, 0.25], [BITTEN + 0.04, -0.2], [RETREAT, 0]]);
     for (const [side, sign] of SIDES) {
       // Held up while the body is low, so that they do not dig in.
-      p.add("Palp" + side, -0.7 * Math.max(0, strike) - 0.35 * Math.max(0, -rise / 0.14));
-      p.add("Fang" + side, -0.75 * strike, 0, -sign * 0.4 * Math.max(0, strike));
+      const low = Math.max(0, -rise / 0.2);
+      p.add("Palp" + side, -0.7 * Math.max(0, strike) - 0.55 * low);
+      p.add("Fang" + side, -0.75 * strike - 0.8 * low, 0, -sign * 0.4 * Math.max(0, strike));
       for (const pair of PAIRS) {
         const name = `Femur${pair}${side}`;
         const [leaves, lands] = [LEAVES[pair]!, LANDS[pair]!];

@@ -9,7 +9,7 @@ const SPRING = 0.84;
 const BITE = 1.02;
 const LAND = 1.21;
 /** How far ahead of where they stood the hands come down, as a ratio of the leg. */
-const HANDS_AHEAD = 0.5;
+const HANDS_AHEAD = 0.62;
 
 export default defineMotion({
   name: { ja: "虫にかみつく", en: "Snap at an insect" },
@@ -21,15 +21,15 @@ export default defineMotion({
     const leg = rig.leg;
     const time = t * SECONDS;
 
-    const ahead = flow(time, [[0.2, 0], [CROUCHED, -0.36], [SPRING, -0.38], [BITE, 0.62], [LAND, 0.5], [1.75, 0.34], [2.3, 0]]);
+    const ahead = flow(time, [[0.2, 0], [CROUCHED, -0.36], [SPRING, -0.38], [BITE, 0.7], [LAND, 0.6], [1.75, 0.42], [2.3, 0]]);
     const low = flow(time, [[0.2, 0], [CROUCHED, 1], [SPRING, 1], [BITE - 0.08, 0], [LAND - 0.04, 0.1], [LAND + 0.08, 0.85], [1.65, 0.1], [1.8, 0]]);
     /** The front of the body off the ground. */
     const rear = flow(time, [[SPRING, 0], [BITE, 1], [BITE + 0.03, 1], [LAND, 0]]);
-    p.move = [0, leg * (0.2 * rear - 0.17 * low), leg * ahead];
-    p.add("Hips", -0.3 * rear + 0.05 * low);
-    p.add("Spine1", -0.12 * rear);
-    p.add("Spine2", -0.1 * rear);
-    p.add("Chest", -0.08 * rear - 0.04 * low);
+    p.move = [0, leg * (0.13 * rear - 0.17 * low), leg * ahead];
+    p.add("Hips", -0.22 * rear + 0.05 * low);
+    p.add("Spine1", -0.1 * rear);
+    p.add("Spine2", -0.06 * rear);
+    p.add("Chest", -0.03 * rear - 0.04 * low);
 
     // The neck folds back while crouched and shoots out with the spring.
     const cocked = flow(time, [[0.25, 0], [CROUCHED, 1], [SPRING, 1.05], [BITE - 0.05, -0.2], [LAND, 0]]);
@@ -45,7 +45,7 @@ export default defineMotion({
 
     // The tail tip twitches before the spring, then the tail is thrown down as a weight.
     const twitch = track(time, [[0.4, 0], [0.6, 1], [SPRING - 0.05, 1], [SPRING, 0]]);
-    p.add("Tail1", 0.26 * rear);
+    p.add("Tail1", 0.18 * rear);
     p.add("Tail2", 0.05 * rear + 0.12 * low);
     for (let i = 2; i <= 6; i++) {
       p.add("Tail" + i, 0, 0.09 * i * twitch * wave(time, 0.05 * i, 2.5) + 0.05 * track(time, [[0.1, 0], [0.5, 1], [2.3, 0]]));

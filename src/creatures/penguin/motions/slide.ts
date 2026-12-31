@@ -21,7 +21,7 @@ export default defineMotion({
     const strokeLate = flow(t - 0.06, PUSH, true);
     // Each push shoots the body forward and lifts the chest a little.
     const surge = swing(t, 0.36);
-    p.move = [0.04 * leg * wave(t), leg * (-0.2 + 0.02 * surge), 0.22 * leg * surge];
+    p.move = [0.04 * leg * wave(t), leg * (-0.14 + 0.03 * surge), 0.22 * leg * surge];
     p.add("Hips", BELLY_PITCH - 0.03 * swing(t, 0.3), 0.05 * wave(t, 0.1), 0.07 * wave(t, 0.2));
     p.add("Spine1", -0.03 * swing(t, 0.34));
     p.add("Chest", -0.07 - 0.04 * swing(t, 0.36), 0, -0.04 * wave(t, 0.25));
@@ -29,7 +29,7 @@ export default defineMotion({
     p.gaze = [-0.04 + 0.05 * swing(t, 0.44), 0.05 * wave(t, 0.3), 0, 1];
     p.add("Tail1", -0.25 + 0.06 * swing(t, 0.45), 0.14 * wave(t, 0.4));
     for (const [side, sign] of [["L", 1], ["R", -1]] as const) {
-      p.add("Arm" + side, 0.05 - 0.5 * stroke, 0, -sign * (0.62 + 0.2 * swing(t, 0.75)));
+      p.add("Arm" + side, -0.06 - 0.46 * stroke, 0, -sign * (0.46 + 0.16 * swing(t, 0.75)));
       p.add("Fore" + side, 0, 0, -sign * (0.1 * swing(t, 0.8) + 0.08 * strokeLate));
       // The legs trail flat behind with the soles up and paddle in turn.
       const kick = sign * wave(t, 0.05);
