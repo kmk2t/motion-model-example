@@ -19,9 +19,8 @@ const mirrored = (name: string, parent: string, from: Point, to: Point): ExtraSp
     to: [to[0] * s, to[1], to[2]],
   }));
 
-/** Pairs are numbered from the front. */
-const leg = (pair: number, joints: Point[]): LimbSpec => ({
-  bones: [`Femur${pair}`, `Tibia${pair}`, `Tarsus${pair}`],
+const leg = (pairFromFront: number, joints: Point[]): LimbSpec => ({
+  bones: [`Femur${pairFromFront}`, `Tibia${pairFromFront}`, `Tarsus${pairFromFront}`],
   joints,
   parent: "Chest",
   steps: true,

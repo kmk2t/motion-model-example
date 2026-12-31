@@ -8,6 +8,7 @@ import { PAIRS, SIDES } from "../legs.ts";
 const REACH = 0.17;
 const PLANTED = 0.6;
 const LIFT = 0.22;
+const WAVE_DELAY_PER_PAIR = 0.05;
 
 export default defineMotion({
   name: { ja: "8 本脚で歩く", en: "Eight-legged walk" },
@@ -19,10 +20,8 @@ export default defineMotion({
     const leg = rig.leg;
     for (const pair of PAIRS) {
       for (const [side, sign] of SIDES) {
-        // Four and four: a leg moves against the one beside it and the one across.
-        const set = (pair + (sign > 0 ? 0 : 1)) % 2;
-        // A wave runs from the back legs to the front within each four.
-        const step = stride(t - 0.5 * set + 0.05 * pair, REACH * leg, PLANTED, LIFT * leg, 0, 0, 0);
+        const tetrapod = (pair + (sign > 0 ? 0 : 1)) % 2;
+        const step = stride(t - 0.5 * tetrapod + WAVE_DELAY_PER_PAIR * pair, REACH * leg, PLANTED, LIFT * leg, 0, 0, 0);
         p.feet[`Femur${pair}${side}`] = new Foot(step.ahead, step.high);
       }
     }

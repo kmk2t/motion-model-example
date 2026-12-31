@@ -33,7 +33,6 @@ export default defineCreature({
     ],
     extra: [
       { name: "Jaw", parent: "Head", from: [0, 0.056, 0.098], to: [0, 0.052, 0.158] },
-      // Lies along the throat at rest; a negative pitch lets it down.
       { name: "Dewlap", parent: "Head", from: [0, 0.052, 0.098], to: [0, 0.046, 0.05] },
       eye("L", 1),
       eye("R", -1),

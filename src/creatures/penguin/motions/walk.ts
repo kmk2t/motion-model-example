@@ -21,7 +21,6 @@ export default defineMotion({
       step.yaw = 0.3;
       p.feet["Thigh" + side] = step;
     }
-    // The whole body rocks over the standing foot.
     const over = wave(t, 0.08);
     p.move = [0.14 * leg * over, leg * (-0.04 + 0.03 * wave(t, 0.2, 2)), 0];
     p.add("Hips", 0.06, 0.12 * wave(t, -0.17), 0.17 * over);
