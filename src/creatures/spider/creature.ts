@@ -39,7 +39,6 @@ const limb = (joints: readonly Point[], i: number): LimbSpec => ({
   steps: true,
 });
 
-/** One leg as separate segments, each thick in the middle and thin at the joints. */
 const legSkin = ([hip]: readonly Point[], i: number): TubeSpec[] => {
   const [femur, tibia, tarsus] = [`Femur${i + 1}`, `Tibia${i + 1}`, `Tarsus${i + 1}`];
   const inside = { out: 0.55 * hip![0], up: hip![1] - CHEST[1] - 0.002, ahead: 0.62 * (hip![2] - CHEST[2]) };

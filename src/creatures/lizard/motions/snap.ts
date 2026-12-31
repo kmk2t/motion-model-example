@@ -23,7 +23,6 @@ export default defineMotion({
 
     const ahead = flow(time, [[0.2, 0], [CROUCHED, -0.36], [SPRING, -0.38], [BITE, 0.7], [LAND, 0.6], [1.75, 0.42], [2.3, 0]]);
     const low = flow(time, [[0.2, 0], [CROUCHED, 1], [SPRING, 1], [BITE - 0.08, 0], [LAND - 0.04, 0.1], [LAND + 0.08, 0.85], [1.65, 0.1], [1.8, 0]]);
-    /** The front of the body off the ground. */
     const rear = flow(time, [[SPRING, 0], [BITE, 1], [BITE + 0.03, 1], [LAND, 0]]);
     p.move = [0, leg * (0.13 * rear - 0.17 * low), leg * ahead];
     p.add("Hips", -0.22 * rear + 0.05 * low);
@@ -31,7 +30,6 @@ export default defineMotion({
     p.add("Spine2", -0.06 * rear);
     p.add("Chest", -0.03 * rear - 0.04 * low);
 
-    // The neck folds back while crouched and shoots out with the spring.
     const cocked = flow(time, [[0.25, 0], [CROUCHED, 1], [SPRING, 1.05], [BITE - 0.05, -0.2], [LAND, 0]]);
     const notice = track(time, [[0.05, 0], [0.16, 1], [CROUCHED - 0.25, 1], [CROUCHED, 0]]);
     const swallow = track(time, [[1.78, 0], [1.9, 1], [2.02, 1], [2.25, 0]]);
@@ -43,7 +41,6 @@ export default defineMotion({
     p.add("Head", -0.42 * gape + 0.25 * bump(time, BITE + 0.05, 0.08), 0.1 * chew * Math.sin((2 * Math.PI * time) / 0.3));
     p.add("Jaw", 0.85 * gape);
 
-    // The tail tip twitches before the spring, then the tail is thrown down as a weight.
     const twitch = track(time, [[0.4, 0], [0.6, 1], [SPRING - 0.05, 1], [SPRING, 0]]);
     p.add("Tail1", 0.18 * rear);
     p.add("Tail2", 0.05 * rear + 0.12 * low);

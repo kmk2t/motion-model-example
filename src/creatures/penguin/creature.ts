@@ -94,7 +94,7 @@ export default defineCreature({
       ],
     },
     {
-      // A lighter sheen down the back, so that turns of the body show from behind.
+      // A lighter sheen, so that turns of the body show from behind.
       color: BACK,
       rings: [
         ["Hips", 0.05, 0.02, { up: -0.06, ahead: -0.1 }],
@@ -117,7 +117,6 @@ export default defineCreature({
       end: [0.05, 0.02],
     },
     {
-      // Follows the shape of the chest and the neck, a little ahead of them.
       color: CREAM,
       rings: [
         ["Chest", 0.07, 0.034, { ahead: 0.084, along: 0.28 }],

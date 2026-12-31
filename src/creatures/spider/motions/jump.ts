@@ -58,7 +58,6 @@ export default defineMotion({
     const air = Math.max(0, Math.min(1, (time - LEAVE) / (LAND - LEAVE)));
     p.move = [0, leg * (rise + HIGH * 4 * air * (1 - air)), leg * way];
 
-    // Nose up as the hind legs push, level over the prey, down with the bite.
     const pitch = flow(time, [[0.04, 0], [CROUCHED, 0.05], [PUSH, 0], [LEAVE, -0.36], [LAND, -0.12], [SUNK, 0.05], [BITTEN - 0.06, 0.09], [RETREAT, 0]]);
     p.add("Hips", pitch);
     const wiggle = track(time, [[0.16, 0], [0.28, 1], [PUSH - 0.06, 1], [PUSH, 0]]) * wave(time, 0, 6);

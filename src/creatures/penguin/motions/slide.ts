@@ -3,7 +3,6 @@ import { flow, Foot, Pose, wave } from "../../../lib/pose.ts";
 import { swing } from "../../../lib/quadruped.ts";
 
 const BELLY_PITCH = 1.5;
-/** The strokes of the flippers: a quick push back and down, a slow reach forward. */
 const PUSH = [[0, 1], [0.3, -1]] as const;
 /** Turns of the heel and the toes that lay the foot flat behind the body, sole up. */
 const HEEL_BACK = 2.35;
@@ -19,7 +18,6 @@ export default defineMotion({
     const leg = rig.leg;
     const stroke = flow(t, PUSH, true);
     const strokeLate = flow(t - 0.06, PUSH, true);
-    // Each push shoots the body forward and lifts the chest a little.
     const surge = swing(t, 0.36);
     p.move = [0.04 * leg * wave(t), leg * (-0.14 + 0.03 * surge), 0.22 * leg * surge];
     p.add("Hips", BELLY_PITCH - 0.03 * swing(t, 0.3), 0.05 * wave(t, 0.1), 0.07 * wave(t, 0.2));
@@ -31,7 +29,6 @@ export default defineMotion({
     for (const [side, sign] of [["L", 1], ["R", -1]] as const) {
       p.add("Arm" + side, -0.06 - 0.46 * stroke, 0, -sign * (0.46 + 0.16 * swing(t, 0.75)));
       p.add("Fore" + side, 0, 0, -sign * (0.1 * swing(t, 0.8) + 0.08 * strokeLate));
-      // The legs trail flat behind with the soles up and paddle in turn.
       const kick = sign * wave(t, 0.05);
       const late = sign * wave(t, 0.12);
       const foot = new Foot(-1.46 * leg + p.move[2], (0.68 + 0.06 * kick) * leg, HEEL_BACK + 0.1 * kick, TOES_BACK + 0.2 * late, -0.05 * leg);

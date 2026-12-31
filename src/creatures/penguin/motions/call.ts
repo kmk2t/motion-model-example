@@ -14,7 +14,6 @@ export default defineMotion({
     const p = new Pose();
     const bow = track(t, [[0, 0], [0.15, 1], [0.19, 1], [0.32, 0]]);
     const high = track(t, [[0.17, 0], [0.36, 1.08], [0.42, 1], [0.78, 1], [0.93, 0]]);
-    // The neck stretches a little after the chest, the bill points last.
     const neck = track(t, [[0.2, 0], [0.39, 1.06], [0.45, 1], [0.76, 1], [0.93, 0]]);
     const bill = track(t, [[0.22, 0], [0.41, 1.05], [0.46, 1], [0.75, 1], [0.92, 0]]);
     const calling = track(t, [[0.34, 0], [0.42, 1], [0.74, 1], [0.82, 0]]);
@@ -35,7 +34,6 @@ export default defineMotion({
       p.feet["Thigh" + side] = new Foot();
       const lift = 0.1 * bow + 0.62 * high + 0.46 * beat;
       p.add("Arm" + side, -0.12 * high - 0.12 * beat, 0, -sign * lift);
-      // The tip trails behind the beat.
       p.add("Fore" + side, 0, 0, -sign * 0.22 * calling * wave(t, 0.018, BEATS));
       p.add("Hand" + side, 0, 0, -sign * 0.22 * calling * wave(t, 0.03, BEATS));
     }
