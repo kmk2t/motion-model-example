@@ -9,13 +9,17 @@ const TOUCH = 1.7;
 /** How far behind its landing place the bird starts (m). */
 const APPROACH = 1.3;
 
-/** Braking strokes: the wings sweep from high behind to low in front. */
-function braking(beat: number, strength: number): Wing {
+/**
+ * Braking strokes: the wings sweep from high behind to low in front. `bent` is
+ * how far the air bends the tips up. Without it a tip is half a turn away from
+ * where it folds to, and a change to another motion may swing it through the ground.
+ */
+function braking(beat: number, strength: number, bent: number): Wing {
   const swing = Math.cos(2 * Math.PI * beat);
   return {
     arm: [-0.35 * strength, -0.25 * strength * (1 - swing), -0.15 - 0.6 * swing * strength],
     fore: [0, -0.25 - 0.15 * strength * (1 - swing), 0],
-    hand: [0, 0.3 + 0.2 * strength * (1 - swing), 0.3 * strength * Math.sin(2 * Math.PI * beat)],
+    hand: [0, 0.3 + 0.2 * strength * (1 - swing), 0.3 * strength * Math.sin(2 * Math.PI * beat) - 0.45 * bent],
   };
 }
 
@@ -52,7 +56,8 @@ export default defineMotion({
     const beat = Math.max(0, time - 0.55) / 0.42;
     const strength = track(time, [[0.5, 0], [0.9, 1], [TOUCH, 1], [TOUCH + 0.45, 0.2]]);
     const folding = track(time, [[TOUCH + 0.25, 0], [TOUCH + 1.15, 1]]);
-    wings(p, fold(braking(beat, strength), folding));
+    const bent = track(time, [[0.9, 0], [1.25, 1], [TOUCH + 0.4, 1], [TOUCH + 0.9, 0]]);
+    wings(p, fold(braking(beat, strength, bent), folding));
     return p;
   },
 });
