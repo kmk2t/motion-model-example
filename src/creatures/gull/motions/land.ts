@@ -10,9 +10,9 @@ const TOUCH = 1.7;
 const APPROACH = 1.3;
 
 /**
- * Braking strokes: the wings sweep from high behind to low in front. `bent` is
- * how far the air bends the tips up. Without it a tip is half a turn away from
- * where it folds to, and a change to another motion may swing it through the ground.
+ * Braking strokes: the wings sweep from high behind to low in front. The air
+ * bends the tips up by `bent`; a straight tip would be half a turn away from
+ * its folded place, and a change of motion could take it through the ground.
  */
 function braking(beat: number, strength: number, bent: number): Wing {
   const swing = Math.cos(2 * Math.PI * beat);

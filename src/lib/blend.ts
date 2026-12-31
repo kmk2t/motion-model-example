@@ -7,8 +7,8 @@ import type { Rig } from "./rig.ts";
 /**
  * Mixes two solved poses of the same rig: `w` 0 gives `a`, 1 gives `b`. The
  * body is mixed by turns. The feet are mixed by position and the legs solved
- * again, so a foot that is on the ground in both stays on it. `feet` and
- * `loose` put the feet somewhere else (keyed like in `Pose`).
+ * again, so a foot that is on the ground in both stays on it. `feet` puts the
+ * feet somewhere else, `loose` sets how far each leg lets go (keyed like in `Pose`).
  */
 export function blend(
   rig: Rig,
@@ -49,8 +49,7 @@ interface Plant {
   airSecondsLeft: number;
   /** Height the mixer adds to that move (m): 0 when the motion lifts the foot itself. */
   arcHeight: number;
-  /** The foot went through the air in this change, so the leg takes hold of it by the time it lands. */
-  flew: boolean;
+  flewInThisChange: boolean;
 }
 
 const SAMPLES_PER_MOTION = 24;
@@ -64,7 +63,7 @@ const STEP_SECONDS = 0.3;
 const STEP_HEIGHT_PER_LEG = 0.06;
 /** The share of a step, at its end, in which the foot only comes down: it lands without skimming. */
 const STEP_SHARE_STRAIGHT_DOWN = 0.2;
-/** The share of a step, at its end, that waits until the leg reaches the place to land on. */
+/** The share of a step, at its end, that waits in the air until the leg reaches the place to land on. */
 const STEP_SHARE_TO_LAND = 0.6;
 /** A foot goes up this much faster than down, so that a body that jumps takes it along. */
 const RISE_SPEEDUP = 3;
@@ -167,7 +166,7 @@ export class Mixer {
     }
     for (const plant of this.plants.values()) {
       plant.awayFromMotion = true;
-      plant.flew = plant.airSecondsLeft > 0;
+      plant.flewInThisChange = plant.airSecondsLeft > 0;
     }
     this.mixed = 0;
     this.now = { motion, time: phase * motion.seconds };
@@ -224,7 +223,7 @@ export class Mixer {
     const bodyAhead = a.shift.clone().lerp(b.shift, s).sub(b.shift);
     for (const name of this.limbs) {
       const goal = b.legs[name]!.foot;
-      const plant = this.plants.get(name) ?? { ...placeOf(goal), awayFromMotion: false, airSecondsLeft: 0, arcHeight: 0, flew: false };
+      const plant = this.plants.get(name) ?? { ...placeOf(goal), awayFromMotion: false, airSecondsLeft: 0, arcHeight: 0, flewInThisChange: false };
       this.plants.set(name, plant);
       const lifted = goal.high > NEAR || plant.high > NEAR;
       if (lifted && plant.awayFromMotion && plant.airSecondsLeft <= 0) this.takeOff(plant, goal);
@@ -244,18 +243,17 @@ export class Mixer {
     return feet;
   }
 
-  /** How far each leg lets go of its foot: like the rest of the body, but not at all once a foot in the air has landed. */
+  /** A foot that flew is held by its leg again by the time it lands. */
   private letLoose(a: Solved, b: Solved, s: number): Record<string, number> {
     const looseOf = (name: string) => {
       const [leaving, entering] = [a.legs[name]!.loose, b.legs[name]!.loose];
       const plant = this.plants.get(name)!;
-      const most = plant.flew ? smooth(plant.airSecondsLeft / (STEP_SHARE_TO_LAND * this.stepSeconds)) : 1;
+      const most = plant.flewInThisChange ? smooth(plant.airSecondsLeft / (STEP_SHARE_TO_LAND * this.stepSeconds)) : 1;
       return entering + Math.min(most, (leaving - entering) * (1 - s));
     };
     return Object.fromEntries(this.limbs.map((name) => [name, looseOf(name)]));
   }
 
-  /** Whether the leg gets to `goal` from where the body is. */
   private reaches(name: string, goal: Foot): boolean {
     const leg = this.pose?.legs[name];
     if (!this.from || !leg) return true;
@@ -264,12 +262,8 @@ export class Mixer {
     return Math.hypot(across, way.y + goal.high - foot.high, way.z + goal.ahead - foot.ahead) <= reach;
   }
 
-  /**
-   * Moves a foot through the air to where the next motion has it. While the leg
-   * does not reach that place, the foot stays up and goes along with the body.
-   * A foot that the next motion lets go of has no place to reach.
-   */
   private fly(name: string, plant: Plant, { foot: goal, loose }: Leg, bodyAhead: Vector3, dt: number): void {
+    // A foot that the next motion lets go of has no place to reach.
     const lands = loose > 0 || this.reaches(name, goal);
     const to = placeOf(goal);
     if (!lands) {
@@ -319,7 +313,7 @@ export class Mixer {
   /** Starts the move of a foot through the air to `goal`, high enough to clear the ground. */
   private takeOff(plant: Plant, goal: Foot): void {
     plant.airSecondsLeft = this.stepSeconds;
-    plant.flew = true;
+    plant.flewInThisChange = true;
     const overGround = Math.hypot(goal.ahead - plant.ahead, goal.out - plant.out) + Math.abs(this.speed) * this.stepSeconds;
     plant.arcHeight = Math.min(STEP_HEIGHT_PER_LEG * this.rig.leg, overGround);
   }

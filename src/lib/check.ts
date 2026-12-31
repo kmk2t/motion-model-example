@@ -122,7 +122,7 @@ function slip(rig: Rig, motion: Motion, samples: number, scale: number): CheckRe
   return { id: "slip", label: "planted foot slip (m)", value: worst, limit: scale * 0.02 };
 }
 
-// The three below read the world matrices as they are: update them first.
+// These read the world matrices as they are: update them first.
 const headOf = (rig: Rig, name: string) => new Vector3().setFromMatrixPosition(rig.nodes.get(name)!.matrixWorld);
 
 function footTip(rig: Rig, names: string[]): Vector3 {
