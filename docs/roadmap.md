@@ -26,6 +26,3 @@ Candidates to add after the first version. Remove an entry when it is added ([ad
 - Long-necked dinosaur
 - Horse
 - Rabbit
-- Lizard
-- Penguin
-- Spider (eight legs)
