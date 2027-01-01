@@ -34,7 +34,7 @@
 - Write lengths as ratios of `rig.leg`, so the motion still works for another size.
 - A limb that does not step (an arm) is turned with `p.add("ArmL", pitch, yaw, roll)`.
 - To say where each bone of a chain should point instead of how far it turns (a tentacle, a leg in the air), use `aimChain(p, rig, names, aims)` from `lib/aim.ts`. Turn the bones above the chain first.
-- A thing the motion works on (a box, a ball) is added with `prop()` from `lib/prop.ts` and placed by the motion; see `motions/push.ts` of the triceratops.
+- A thing the motion works on (a box, a ball) is added with `prop()` from `lib/prop.ts` and placed by the motion; see `motions/push.ts` of the triceratops. The view is fitted to all of its meshes, hidden ones too, so keep those near the creature.
 
 ## Add a creature
 

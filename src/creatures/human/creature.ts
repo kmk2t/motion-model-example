@@ -28,6 +28,12 @@ export default defineCreature({
       { name: "Crown", parent: "Head", from: [0, 1.68, 0.004], to: [0, 1.705, 0] },
       { name: "HeelL", parent: "FootL", from: [0.09, 0.04, -0.04], to: [0.09, 0, -0.0675] },
       { name: "HeelR", parent: "FootR", from: [-0.09, 0.04, -0.04], to: [-0.09, 0, -0.0675] },
+      { name: "FingersL", parent: "HandL", from: [0.21, 0.77, 0.0156], to: [0.21, 0.725, 0.0181] },
+      { name: "FingersR", parent: "HandR", from: [-0.21, 0.77, 0.0156], to: [-0.21, 0.725, 0.0181] },
+      { name: "TipsL", parent: "FingersL", from: [0.21, 0.725, 0.0181], to: [0.21, 0.69, 0.02] },
+      { name: "TipsR", parent: "FingersR", from: [-0.21, 0.725, 0.0181], to: [-0.21, 0.69, 0.02] },
+      { name: "ThumbL", parent: "HandL", from: [0.21, 0.845, 0.018], to: [0.21, 0.785, 0.022] },
+      { name: "ThumbR", parent: "HandR", from: [-0.21, 0.845, 0.018], to: [-0.21, 0.785, 0.022] },
     ],
     limbs: [
       {
@@ -132,8 +138,17 @@ export default defineCreature({
     },
     {
       color: SKIN,
-      rings: [["Hand", 0.02, 0.036]],
+      rings: [
+        ["Hand", 0.02, 0.036],
+        ["Fingers", 0.0167, 0.0327],
+        ["Tips", 0.0152, 0.0312],
+      ],
       end: [0.014, 0.03],
+    },
+    {
+      color: SKIN,
+      rings: [["Thumb", 0.011, 0.011]],
+      end: [0.007, 0.007],
     },
   ],
 });
