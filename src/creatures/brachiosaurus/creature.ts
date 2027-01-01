@@ -60,7 +60,6 @@ export default defineCreature({
     ],
     extra: [
       { name: "Jaw", parent: "Head", from: [0, 8.28, 3.7], to: [0, 8.06, 4.33] },
-      // The bony arch over the nose.
       { name: "Crest", parent: "Head", from: [0, 8.55, 3.85], to: [0, 8.92, 4.02] },
       eye("L", 1),
       eye("R", -1),
@@ -94,7 +93,6 @@ export default defineCreature({
   },
   skin: [
     {
-      // From the tip of the tail to the back of the head in one piece.
       color: BODY,
       rings: [
         ["Tail6", 0.04, 0.05, { along: 1 }],

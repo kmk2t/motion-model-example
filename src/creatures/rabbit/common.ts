@@ -1,4 +1,3 @@
-// Parts shared by the motions of this creature.
 import type { Pose } from "../../lib/pose.ts";
 import { createRig } from "../../lib/rig.ts";
 import creature from "./creature.ts";

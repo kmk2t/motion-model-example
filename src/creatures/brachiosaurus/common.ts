@@ -1,4 +1,3 @@
-// Parts shared by the motions of this creature.
 import { tailOf } from "../../lib/quadruped.ts";
 import { createRig } from "../../lib/rig.ts";
 import creature from "./creature.ts";

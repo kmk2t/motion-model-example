@@ -13,8 +13,7 @@ const FORE = { lands: { L: 0.06, R: 0.13 }, planted: 0.2 };
 const HIND = { lands: 0.52, planted: 0.22 };
 const FLIGHT = 0.9;
 
-/** `bump` around a moment of the cycle, across the loop point too. */
-const around = (t: number, peak: number, width: number) => bump(t - Math.round(t - peak), peak, width);
+const loopingBump = (t: number, peak: number, width: number) => bump(t - Math.round(t - peak), peak, width);
 
 export default defineMotion({
   name: { ja: "跳ねて進む", en: "Hop" },
@@ -26,7 +25,7 @@ export default defineMotion({
     const leg = rig.leg;
     const reach = (planted: number) => (strideLength(1, planted) ** -1) * HOP * leg;
     // Off the ground after the kick of the hind feet.
-    const air = around(t, FLIGHT, 0.24);
+    const air = loopingBump(t, FLIGHT, 0.24);
     for (const [side] of SIDES) {
       const fore = stride(t - FORE.lands[side], reach(FORE.planted), FORE.planted, 0.22 * leg, 0.4, 0.9, 0.7, 0.2);
       fore.ahead += 0.04 * leg;
@@ -38,9 +37,9 @@ export default defineMotion({
       p.feet["Thigh" + side] = hind;
     }
     // Nose up as the hind legs push, nose down onto the fore paws, rounded as the hind legs swing under.
-    const push = around(t, 0.76, 0.22);
-    const dive = around(t, 0.12, 0.24);
-    const gather = around(t, 0.38, 0.28);
+    const push = loopingBump(t, 0.76, 0.22);
+    const dive = loopingBump(t, 0.12, 0.24);
+    const gather = loopingBump(t, 0.38, 0.28);
     p.move = [0, leg * (-0.12 + 0.34 * air - 0.05 * dive), 0];
     p.add("Hips", -0.24 * push + 0.14 * dive - 0.12 * gather);
     p.add("Spine1", 0.2 * gather - 0.08 * push);

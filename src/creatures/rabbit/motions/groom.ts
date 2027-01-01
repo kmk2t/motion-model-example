@@ -14,7 +14,7 @@ export default defineMotion({
     const p = new Pose();
     const leg = rig.leg;
     const now = t * SECONDS;
-    // Two spells of rubbing with a short look up between them.
+    // Rubs, breaks off once a cycle to look up, and goes on.
     const rubbing = track(now, [[0, 1], [1.5, 1], [2, 0], [2.6, 0], [3.1, 1], [SECONDS, 1]]);
     const rub = wave(t, 0, 12) * rubbing;
 

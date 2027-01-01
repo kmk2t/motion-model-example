@@ -35,7 +35,7 @@ export default defineMotion({
     p.add("Tail1", -0.5 * air);
 
     for (const [side, sign] of SIDES) {
-      // The paws are tucked up; the hind feet are flung out behind and to one side.
+      // The paws are tucked up; the hind feet are flung out behind and apart.
       p.feet["Arm" + side] = new Foot(0.1 * leg * air, 1.55 * leg * air, 0.6 * air, 0.8 * air);
       p.loose["Arm" + side] = held;
       p.add("Arm" + side, -0.4);

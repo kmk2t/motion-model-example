@@ -1,4 +1,3 @@
-// Parts shared by the motions of this creature.
 import { stride, strideLength } from "../../lib/gait.ts";
 import type { Pose } from "../../lib/pose.ts";
 import { tailOf } from "../../lib/quadruped.ts";
@@ -44,7 +43,7 @@ export function steps(pose: Pose, t: number, gait: Gait): void {
 
 export const tail = tailOf(REST, ["Tail1", "Tail2", "Tail3", "Tail4"]);
 
-/** Pricked ears: `back` lays them to the rear (rad). */
+/** Pricked ears: positive lays one to the rear (rad). */
 export function ears(pose: Pose, left: number, right = left): void {
   pose.add("EarL", -left);
   pose.add("EarR", -right);

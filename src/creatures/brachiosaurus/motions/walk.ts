@@ -3,8 +3,8 @@ import { Pose, wave } from "../../../lib/pose.ts";
 import { type Gait, steps, swing, travelOf } from "../../../lib/quadruped.ts";
 import { NECK, REST, tail } from "../common.ts";
 
-// Four slow beats with three feet always on the ground: each fore foot lifts
-// just ahead of where the hind foot behind it comes down.
+// Four slow beats with three feet on the ground nearly all the time: each fore
+// foot lifts just before the hind foot behind it comes down.
 const GAIT: Gait = {
   lands: { ThighL: 0.05, ArmL: 0.27, ThighR: 0.55, ArmR: 0.77 },
   planted: 0.76,
@@ -14,7 +14,7 @@ const GAIT: Gait = {
   tuck: 0.35,
 };
 
-/** Sinks right after each heavy step and comes back slowly. */
+/** Dips twice a cycle, just after each heavy hind foot comes down. */
 const thud = (t: number) => -Math.cos(4 * Math.PI * (t - 0.1)) - 0.3 * Math.cos(8 * Math.PI * (t - 0.1));
 
 export default defineMotion({

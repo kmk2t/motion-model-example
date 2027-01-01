@@ -5,7 +5,7 @@ import { NECK, tail } from "../common.ts";
 
 const SECONDS = 3.6;
 
-/** -1 wound up to the right, 1 thrown through to the left; `late` is the delay along the tail (s). */
+/** Negative is wound up to the right, positive thrown through to the left; `late` is the delay along the tail (s). */
 const whip = (now: number, late: number) =>
   flow(now - late, [[0, 0], [1.1, -0.75], [1.35, -0.8], [1.75, 1], [2.1, 0.7], [2.6, -0.2], [3.0, 0]]);
 
