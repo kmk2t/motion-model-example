@@ -3,10 +3,10 @@ import { creatures } from "../src/creatures/index.ts";
 
 const ADDED = {
   brachiosaurus: ["browse", "swipe", "walk"],
-  horse: ["gallop", "trot", "walk"],
-  lizard: ["pushup", "snap", "walk"],
+  horse: ["gallop", "trot", "victory", "walk"],
+  lizard: ["climb", "pushup", "snap", "walk"],
   penguin: ["call", "slide", "walk"],
-  rabbit: ["binky", "groom", "hop"],
+  rabbit: ["binky", "crouch", "groom", "hop"],
   spider: ["jump", "threat", "walk"],
 };
 

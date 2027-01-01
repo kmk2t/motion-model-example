@@ -32,6 +32,8 @@ function update(delta: number) {
 
 The swim of the dog also lays a sheet of water (`water.ts`) next to the bones. Take the call out of `motions/swim.ts` if the game has water of its own. The GLB file does not contain it.
 
+A few motions work on a thing of their own: the wall of the lizard's climb, the crate of the triceratops's push, the cat's fish and the ball of the throw. It is built in the motion file and added by `prop()` from `lib/prop.ts` next to the bones, so it shows as soon as the bones are part of a model, and only while they hold the pose of that motion (during a change it fades out). Take the `prop()` call out of the motion file if the game has things of its own. The GLB file does not contain them.
+
 To change from one motion to another, let a `Mixer` play them. It replaces `apply` and the clock above:
 
 ```ts

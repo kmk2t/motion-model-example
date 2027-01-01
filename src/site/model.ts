@@ -1,9 +1,12 @@
 // What both screens draw: the creature, its bones, the lights and the camera fit.
 import {
+  Box3,
   DirectionalLight,
   Group,
   HemisphereLight,
+  Mesh,
   type MeshStandardMaterial,
+  type Object3D,
   PerspectiveCamera,
   Scene,
   Vector3,
@@ -68,20 +71,25 @@ export function createModel(creature: Creature) {
   }
   setShow("both");
 
+  const things = (): Object3D[] => group.children.filter((child) => child.name.startsWith("Prop:"));
+
   return {
     group,
     rig,
     setShow,
-    /** Skinned vertices over the whole of a motion, to frame the camera on. */
+    /** Skinned vertices and things held over the whole of a motion, to frame the camera on. */
     outline(motion: Motion): Vector3[] {
       const points: Vector3[] = [];
       // The last pose of a motion that does not loop is held, so it has to fit as well.
       const last = motion.loop ? SAMPLES : SAMPLES - 1;
       for (let i = 0; i < SAMPLES; i++) {
         apply(rig, motion.pose(i / last, rig));
-        rig.root.updateMatrixWorld(true);
+        group.updateMatrixWorld(true);
         for (let v = 0; v < body.geometry.attributes.position!.count; v++) {
           points.push(body.getVertexPosition(v, new Vector3()));
+        }
+        for (const thing of things()) {
+          if (thing.visible) points.push(...corners(new Box3().setFromObject(thing)));
         }
       }
       return points;
@@ -90,6 +98,13 @@ export function createModel(creature: Creature) {
       for (const mesh of [shell, body, bones]) {
         mesh.geometry.dispose();
         (mesh.material as MeshStandardMaterial).dispose();
+      }
+      for (const thing of things()) {
+        thing.traverse((part) => {
+          if (!(part instanceof Mesh)) return;
+          part.geometry.dispose();
+          (part.material as MeshStandardMaterial).dispose();
+        });
       }
       rig.skeleton.dispose();
     },
@@ -131,6 +146,10 @@ export function frame(camera: PerspectiveCamera, points: Vector3[], back: Vector
   const target = middle.clone();
   for (const side of sides) target.addScaledVector(side.axis, (side.high + side.low) / 2);
   return { target, position: target.clone().addScaledVector(toEye, distance) };
+}
+
+function corners({ min, max }: Box3): Vector3[] {
+  return Array.from({ length: 8 }, (_, i) => new Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z));
 }
 
 /** The three-quarter view; a narrow frame looks more from the front, where the body is shorter. */
