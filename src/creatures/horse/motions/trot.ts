@@ -28,8 +28,8 @@ export default defineMotion({
   pose(t, rig) {
     const p = new Pose();
     steps(p, t, GAIT);
-    /** 1 in the middle of each float, 0 while a hoof is on the ground. */
     const middle = LANDS - HALF_FLOAT;
+    /** 1 in the middle of each float, 0 while a hoof is on the ground. */
     const air = bump(t - Math.round(2 * (t - middle)) / 2, middle, HALF_FLOAT);
     for (const foot of Object.values(p.feet)) foot.high += 0.05 * rig.leg * air;
     const sink = swing(t, MID, 2);

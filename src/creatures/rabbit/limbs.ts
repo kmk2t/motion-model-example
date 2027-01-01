@@ -1,5 +1,3 @@
-// Posing limbs that are off the ground: where a point of the body is, which way
-// a bone points, and an arm that brings its paw to a place.
 import { Euler, Vector3 } from "three";
 import { worldTurn } from "../../lib/aim.ts";
 import type { Pose } from "../../lib/pose.ts";

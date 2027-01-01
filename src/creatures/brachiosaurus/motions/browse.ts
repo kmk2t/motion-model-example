@@ -48,7 +48,6 @@ export default defineMotion({
     p.add("Hips", -0.035 * up + 0.01 * tug, 0.03 * side, -0.015 * side);
     p.add("Spine2", -0.03 * up + 0.015 * tug, 0.03 * side);
     p.add("Chest", -0.05 * up + 0.025 * tug, 0.04 * side);
-    // Every joint follows the one below it a little later.
     NECK.forEach((name, i) => {
       const late = height(now - 0.09 * i);
       const drag = pull(now - 0.03 * (4 - i));

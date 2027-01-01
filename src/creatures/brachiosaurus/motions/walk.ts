@@ -14,7 +14,7 @@ const GAIT: Gait = {
   tuck: 0.5,
 };
 
-/** Dips just after each heavy foot of a pair comes down, and drops faster than it rises. */
+/** Dips just after each heavy foot of a pair comes down. */
 const thud = (t: number, lands: number) => -swing(t, lands + 0.1, 2) - 0.3 * swing(t, lands + 0.1, 4);
 
 /** The neck leaves the chest low and curves up to the head. */

@@ -17,7 +17,7 @@ const GAIT: Gait = {
 
 const HIND_MID = LANDS + 0.05 + GAIT.planted / 2;
 const FORE_MID = LANDS + 0.3 + GAIT.planted / 2;
-/** From the last fore hoof leaving the ground to the first hind hoof landing. */
+/** The float lasts from the last fore hoof leaving the ground to the first hind hoof landing. */
 const LEAVES = GAIT.lands.ArmR + GAIT.planted;
 const FLOAT = (LEAVES + LANDS + 1) / 2;
 const HALF_FLOAT = (LANDS + 1 - LEAVES) / 2;
