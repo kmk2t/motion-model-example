@@ -67,6 +67,10 @@ const STEP_SHARE_STRAIGHT_DOWN = 0.2;
 const STEP_SHARE_TO_LAND = 0.6;
 /** A foot goes up this much faster than down, so that a body that jumps takes it along. */
 const RISE_SPEEDUP = 3;
+/** A leg is held out ahead, as in a sit, when its foot is this far ahead of the hip (per distance between them). */
+const HELD_OUT = 0.95;
+/** The foot of such a leg rises no nearer to the height of the hip than this (per reach), or the knee would turn over. */
+const BELOW_HIP = 0.2;
 /** A foot steps when the leg would not reach it this many frames on. */
 const REACH_FRAMES_AHEAD = 1.5;
 /** A foot waits for the motion to lift it if that happens within this many steps. */
@@ -107,6 +111,8 @@ export class Mixer {
 
   private readonly rig: Rig;
   private readonly limbs: string[];
+  /** The limbs with a knee, which bends forward, and not an elbow. */
+  private readonly kneesAhead: Set<string>;
   private readonly stepSeconds: number;
   private readonly plants = new Map<string, Plant>();
   private now?: Clock;
@@ -119,6 +125,8 @@ export class Mixer {
   constructor(rig: Rig) {
     this.rig = rig;
     this.limbs = rig.limbs.filter((l) => l.steps).map((l) => l.bones[0]!);
+    const z = (bone: string) => rig.bones.get(bone)!.head.z;
+    this.kneesAhead = new Set(rig.limbs.filter(({ bones }) => bones[1] && z(bones[1]) >= z(bones[0]!)).map((l) => l.bones[0]!));
     this.stepSeconds = STEP_SECONDS * Math.sqrt(rig.leg);
   }
 
@@ -262,6 +270,13 @@ export class Mixer {
     return Math.hypot(across, way.y + goal.high - foot.high, way.z + goal.ahead - foot.ahead) <= reach;
   }
 
+  /** How high a foot may rise for where its hip is now. */
+  private highest(name: string): number {
+    const leg = this.pose?.legs[name];
+    if (!this.from || !leg || leg.way.z < HELD_OUT * leg.way.length() || !this.kneesAhead.has(name)) return Infinity;
+    return leg.foot.high - leg.way.y - BELOW_HIP * leg.reach;
+  }
+
   private fly(name: string, plant: Plant, { foot: goal, loose }: Leg, bodyAhead: Vector3, dt: number): void {
     // A foot that the next motion lets go of has no place to reach.
     const lands = loose > 0 || this.reaches(name, goal);
@@ -276,6 +291,7 @@ export class Mixer {
     const along = secondsToBeOverGoal > dt ? Math.max(0, dt / secondsToBeOverGoal) : 1;
     plant.ahead += (to.ahead - plant.ahead) * along;
     plant.out += (to.out - plant.out) * along;
+    if (to.high > plant.high) to.high = Math.max(plant.high, Math.min(to.high, this.highest(name)));
     plant.high += (to.high - plant.high) * (to.high > plant.high ? Math.min(1, RISE_SPEEDUP * share) : share);
     plant.airSecondsLeft = Math.max(plant.airSecondsLeft - dt, lands ? -Infinity : STEP_SHARE_TO_LAND * this.stepSeconds);
   }
