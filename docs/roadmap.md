@@ -20,9 +20,3 @@ Candidates to add after the first version. Remove an entry when it is added ([ad
 - Crawl
 - Die
 - Victory gesture
-
-## Creatures
-
-- Long-necked dinosaur
-- Horse
-- Rabbit
