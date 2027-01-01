@@ -270,7 +270,6 @@ export class Mixer {
     return Math.hypot(across, way.y + goal.high - foot.high, way.z + goal.ahead - foot.ahead) <= reach;
   }
 
-  /** How high a foot may rise for where its hip is now. */
   private highest(name: string): number {
     const leg = this.pose?.legs[name];
     if (!this.from || !leg || leg.way.z < HELD_OUT * leg.way.length() || !this.kneesAhead.has(name)) return Infinity;
