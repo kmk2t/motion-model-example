@@ -1,4 +1,4 @@
-import type { Vector3 } from "three";
+import { Quaternion, type Vector3 } from "three";
 import { build, type Leg, solve, type Solved } from "./gait.ts";
 import type { Motion } from "./motion.ts";
 import { Foot, smooth } from "./pose.ts";
@@ -8,7 +8,8 @@ import type { Rig } from "./rig.ts";
  * Mixes two solved poses of the same rig: `w` 0 gives `a`, 1 gives `b`. The
  * body is mixed by turns. The feet are mixed by position and the legs solved
  * again, so a foot that is on the ground in both stays on it. `feet` puts the
- * feet somewhere else, `loose` sets how far each leg lets go (keyed like in `Pose`).
+ * feet somewhere else, `loose` sets how far each leg lets go (keyed like in `Pose`)
+ * and `up` holds the body that much higher (m).
  */
 export function blend(
   rig: Rig,
@@ -17,15 +18,32 @@ export function blend(
   w: number,
   feet?: Record<string, Foot>,
   loose?: Record<string, number>,
+  up = 0,
 ): Solved {
   const perLeg = <T>(pick: (name: string) => T) => Object.fromEntries(Object.keys(a.legs).map((name) => [name, pick(name)]));
+  const shift = a.shift.clone().lerp(b.shift, w);
+  shift.y += up;
   return build(
     rig,
-    a.shift.clone().lerp(b.shift, w),
+    shift,
     feet ?? perLeg((name) => a.legs[name]!.foot.mix(b.legs[name]!.foot, w)),
     loose ?? perLeg((name) => a.legs[name]!.loose + (b.legs[name]!.loose - a.legs[name]!.loose) * w),
     (name) => (a.free.get(name) ?? a.turns.get(name)!).clone().slerp(b.free.get(name) ?? b.turns.get(name)!, w),
   );
+}
+
+/** How far the lowest joint of a solved pose is below the ground (m), or 0. */
+function depth(rig: Rig, { turns, shift }: Solved): number {
+  const placed = new Map<string, { turn: Quaternion; at: Vector3 }>();
+  let lowest = 0;
+  for (const { name, parent, head, tail } of rig.bones.values()) {
+    const from = parent ? placed.get(parent) : undefined;
+    const turn = (from?.turn.clone() ?? new Quaternion()).multiply(turns.get(name)!);
+    const at = from ? head.clone().sub(rig.bones.get(parent!)!.head).applyQuaternion(from.turn).add(from.at) : head.clone().add(shift);
+    placed.set(name, { turn, at });
+    lowest = Math.min(lowest, at.y, tail.clone().sub(head).applyQuaternion(turn).y + at.y);
+  }
+  return -lowest;
 }
 
 /** Writes a solved (or blended) pose into the bones of the rig. */
@@ -73,6 +91,11 @@ const HELD_OUT = 0.95;
 const BELOW_HIP = 0.2;
 /** A foot steps when the leg would not reach it this many frames on. */
 const REACH_FRAMES_AHEAD = 1.5;
+/** Halfway between two poses, a joint may be this far below the ground (per leg) before the body is held up. */
+const SINKS_PER_LEG = 0.01;
+/** More than 1, as a leg that is half let go comes up by less than the body does. */
+const LIFT_PER_SINK = 1.5;
+const MOST_LIFTS = 6;
 /** A foot waits for the motion to lift it if that happens within this many steps. */
 const WAIT_STEPS = 2;
 
@@ -219,10 +242,25 @@ export class Mixer {
     const moved = this.speed * dt;
 
     const feet = this.placeFeet(a, b, s, moved, dt);
-    this.pose = blend(rig, a, b, s, feet, this.letLoose(a, b, s));
+    this.pose = this.aboveGround(a, b, (up) => blend(rig, a, b, s, feet, this.letLoose(a, b, s), up));
     this.startSteps(b, moved);
     write(rig, this.pose);
     return moved;
+  }
+
+  /** Holds the body up where the way from `a` to `b` would take a joint through the ground, as when it turns over. */
+  private aboveGround(a: Solved, b: Solved, mix: (up: number) => Solved): Solved {
+    let mixed = mix(0);
+    if (this.settled) return mixed;
+    const most = Math.max(depth(this.rig, a), depth(this.rig, b)) + SINKS_PER_LEG * this.rig.leg;
+    let up = 0;
+    for (let tries = 0; tries < MOST_LIFTS; tries++) {
+      const sunk = depth(this.rig, mixed) - most;
+      if (sunk <= 0) break;
+      up += LIFT_PER_SINK * sunk;
+      mixed = mix(up);
+    }
+    return mixed;
   }
 
   /** Where the feet go: with the next motion in the air, with the ground on the ground. Only their angles are mixed. */
