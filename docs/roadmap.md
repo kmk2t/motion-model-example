@@ -4,14 +4,6 @@ Candidates to add after the first version. Remove an entry when it is added ([ad
 
 ## Motions
 
-- Startle
-- Look back
-- Jump and land
-- Drink
-- Sleep
-- Get up
-- Sit
-- Swim (for creatures with legs)
 - Climb
 - Push
 - Carry
