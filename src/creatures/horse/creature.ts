@@ -23,24 +23,25 @@ const eye = (side: "L" | "R", sign: number): ExtraSpec => ({
   to: [0.108 * sign, 1.91, 1.19],
 });
 
-/** The dark lower leg ending in a hoof that widens towards the ground. */
+/** The dark lower leg on a hoof that widens towards the ground. */
 const lower = (cannon: string, toes: string): TubeSpec[] => [
   {
     color: LEG,
     rings: [
-      [cannon, 0.052, 0.062],
-      [cannon, 0.036, 0.045, { along: 0.3 }],
-      [toes, 0.05, 0.054],
-      [toes, 0.042, 0.044, { along: 0.55 }],
+      [cannon, 0.054, 0.066],
+      [cannon, 0.041, 0.05, { along: 0.35 }],
+      [cannon, 0.042, 0.052, { along: 0.75 }],
+      [toes, 0.056, 0.062],
+      [toes, 0.052, 0.054, { along: 0.75 }],
     ],
   },
   {
     color: HOOF,
     rings: [
-      [toes, 0.044, 0.044, { along: 0.35 }],
-      [toes, 0.068, 0.056, { along: 0.7 }],
+      [toes, 0.058, 0.06, { along: 0.55 }],
+      [toes, 0.078, 0.084, { along: 0.95, up: 0.005 }],
+      [toes, 0.088, 0.1, { along: 0.95, up: -0.046, ahead: 0.014 }],
     ],
-    end: [0.072, 0.048],
   },
 ];
 
@@ -75,11 +76,11 @@ export default defineCreature({
       {
         bones: ["Thigh", "Shin", "Foot", "Toes"],
         joints: [
-          [0.16, 1.3, -0.55],
-          [0.19, 0.93, -0.35],
-          [0.17, 0.6, -0.72],
+          [0.15, 1.33, -0.55],
+          [0.18, 0.95, -0.34],
+          [0.17, 0.59, -0.72],
           [0.17, 0.16, -0.67],
-          [0.17, 0.045, -0.57],
+          [0.17, 0.05, -0.56],
         ],
         parent: "Hips",
         steps: true,
@@ -87,11 +88,11 @@ export default defineCreature({
       {
         bones: ["Arm", "Fore", "Hand", "Fingers"],
         joints: [
-          [0.16, 1.2, 0.46],
-          [0.18, 0.93, 0.21],
-          [0.16, 0.54, 0.4],
-          [0.16, 0.16, 0.41],
-          [0.16, 0.045, 0.51],
+          [0.15, 1.19, 0.46],
+          [0.17, 0.94, 0.25],
+          [0.16, 0.54, 0.34],
+          [0.16, 0.16, 0.34],
+          [0.16, 0.05, 0.45],
         ],
         parent: "Chest",
         steps: true,
@@ -102,12 +103,14 @@ export default defineCreature({
     {
       color: COAT,
       rings: [
-        ["Rump", 0.13, 0.15],
-        ["Hips", 0.25, 0.26],
-        ["Spine1", 0.24, 0.25],
-        ["Spine2", 0.27, 0.3],
-        ["Chest", 0.25, 0.33],
-        ["Neck1", 0.15, 0.28],
+        ["Rump", 0.1, 0.12, { along: 1 }],
+        ["Rump", 0.19, 0.21],
+        ["Hips", 0.255, 0.27],
+        ["Spine1", 0.25, 0.265, { up: -0.01 }],
+        ["Spine2", 0.275, 0.32, { up: -0.02 }],
+        ["Chest", 0.265, 0.35, { up: -0.02 }],
+        ["Chest", 0.215, 0.33, { along: 0.55, up: -0.02 }],
+        ["Neck1", 0.15, 0.27],
         ["Neck2", 0.095, 0.18],
         ["Head", 0.08, 0.12],
       ],
@@ -156,20 +159,27 @@ export default defineCreature({
     {
       color: COAT,
       rings: [
-        ["Thigh", 0.11, 0.21, { along: -0.1 }],
-        ["Thigh", 0.125, 0.23, { along: 0.35, out: 0.02 }],
-        ["Shin", 0.09, 0.13],
-        ["Shin", 0.06, 0.075, { along: 0.5 }],
-        ["Foot", 0.052, 0.07],
+        // The narrow top lies inside the trunk, so that the thigh swells out of it without a step.
+        ["Thigh", 0.05, 0.13, { along: -0.28 }],
+        ["Thigh", 0.095, 0.2, { along: 0.05 }],
+        ["Thigh", 0.108, 0.21, { along: 0.4 }],
+        ["Thigh", 0.096, 0.165, { along: 0.78 }],
+        ["Shin", 0.084, 0.125, { along: 0.1 }],
+        ["Shin", 0.062, 0.085, { along: 0.5 }],
+        ["Shin", 0.047, 0.06, { along: 0.8 }],
+        ["Foot", 0.054, 0.072],
       ],
     },
     {
       color: COAT,
       rings: [
-        ["Arm", 0.1, 0.17],
-        ["Fore", 0.082, 0.11],
-        ["Fore", 0.052, 0.062, { along: 0.55 }],
-        ["Hand", 0.052, 0.062],
+        ["Arm", 0.05, 0.11, { along: -0.5 }],
+        ["Arm", 0.085, 0.165],
+        ["Arm", 0.098, 0.16, { along: 0.5 }],
+        ["Fore", 0.082, 0.115],
+        ["Fore", 0.066, 0.085, { along: 0.35 }],
+        ["Fore", 0.048, 0.058, { along: 0.8 }],
+        ["Hand", 0.054, 0.066],
       ],
     },
     ...lower("Foot", "Toes"),
