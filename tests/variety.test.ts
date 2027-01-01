@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { creatures } from "../src/creatures/index.ts";
 
 const ADDED = {
+  brachiosaurus: ["browse", "swipe", "walk"],
+  horse: ["gallop", "trot", "walk"],
   lizard: ["pushup", "snap", "walk"],
   penguin: ["call", "slide", "walk"],
+  rabbit: ["binky", "groom", "hop"],
   spider: ["jump", "threat", "walk"],
 };
 
