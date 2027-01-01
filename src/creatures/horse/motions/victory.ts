@@ -20,7 +20,6 @@ export default defineMotion({
     const up = track(s, [[0.85, 0], [1.55, 1.05], [1.8, 1], [2.9, 1], [3.5, 0]]);
     const free = track(s, [[0.9, 0], [1.2, 1], [3.15, 1], [3.5, 0]]);
     const land = bump(s, 3.65, 0.3);
-    // Two paws at the air, one leg after the other.
     const pawing = track(s, [[1.4, 0], [1.7, 1], [2.7, 1], [2.95, 0]]);
     const neigh = bump(s, 2.05, 0.4) + bump(s, 2.65, 0.3);
     const toss = bump(s, 4.05, 0.28) + 0.75 * bump(s, 4.5, 0.25);

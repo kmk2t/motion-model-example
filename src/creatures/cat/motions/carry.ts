@@ -5,7 +5,6 @@ import { Pose } from "../../../lib/pose.ts";
 import { carried, prop, solid } from "../../../lib/prop.ts";
 import { blades, ears, type Gait, steps, swing, tail, travelOf } from "../common.ts";
 
-// A quick, high-stepping walk.
 const GAIT: Gait = {
   lands: { ThighL: 0, ArmL: 0.25, ThighR: 0.5, ArmR: 0.75 },
   planted: 0.64,
@@ -59,7 +58,6 @@ function body(t: number, rig: Parameters<typeof steps>[1]): Pose {
   p.add("Neck2", -0.2);
   p.gaze = [0.12 + 0.03 * swing(t, FORE_MID + 0.15, 2), 0, 0, 0.95];
   p.add("Jaw", 0.25);
-  // Proudly upright.
   tail(
     p,
     (i) => [0.9, 0.45, 0.2, 0.05, -0.25, -0.4][i]!,
@@ -69,7 +67,7 @@ function body(t: number, rig: Parameters<typeof steps>[1]): Pose {
   return p;
 }
 
-/** Trots home with a fish in its mouth, head and tail held high. */
+/** Walks home with a fish in its mouth, head and tail held high. */
 export default defineMotion({
   name: { ja: "くわえて運ぶ", en: "Carry" },
   seconds: 0.85,

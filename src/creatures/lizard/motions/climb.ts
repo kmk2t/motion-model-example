@@ -5,7 +5,6 @@ import { Pose, wave } from "../../../lib/pose.ts";
 import { liftedFeet, prop, solid } from "../../../lib/prop.ts";
 import { swing } from "../../../lib/quadruped.ts";
 
-// Diagonal pairs, as in the walk.
 const LANDS = [["Thigh", "L", 0.08], ["Arm", "R", 0.14], ["Thigh", "R", 0.58], ["Arm", "L", 0.64]] as const;
 const PLANTED = 0.62;
 /** Swing of a leg along the wall and away from it (rad). */
@@ -45,7 +44,6 @@ export default defineMotion({
     p.add("Chest", 0, 0.24 * leftHipForward);
     p.add("Neck1", -0.12, -0.22 * leftHipForward);
     p.add("Head", -0.14, -0.2 * leftHipForward);
-    // The tail hangs and sways behind the climb.
     for (let i = 1; i <= 6; i++) p.add("Tail" + i, i < 3 ? 0.02 : 0, 0.2 * wave(t, 0.13 * i));
 
     for (const [limb, side, lands] of LANDS) {

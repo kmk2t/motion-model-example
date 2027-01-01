@@ -37,7 +37,6 @@ export default defineMotion({
     p.add("Tail1", -0.5 * down);
     for (const [side] of SIDES) {
       const first = side === "L" ? 1 : 0;
-      // One ear goes up before the other.
       const up = track(s, [[3.0 + 0.3 * (1 - first), 0], [3.35 + 0.3 * (1 - first), 1]]);
       const flat = down * (1 - up);
       ear(p, side, -0.15 * alert + 1.5 * flat, 0.1 * flat, 0.35 * flat);

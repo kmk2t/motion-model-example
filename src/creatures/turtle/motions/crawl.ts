@@ -8,9 +8,10 @@ import creature from "../creature.ts";
 const PULL = 0.55;
 /** Height of the middle of the shell over the sand (m). */
 const LOW = 0.17;
-const TRAVEL = 0.38 * createRig(creature.rig).length;
+const RIG = createRig(creature.rig);
+const TRAVEL = 0.38 * RIG.length;
 /** A front flipper from shoulder to tip (m), for the sweep that keeps the tip on its spot. */
-const FLIPPER = 0.68;
+const FLIPPER = RIG.bones.get("ArmL")!.head.distanceTo(RIG.bones.get("HandL")!.tail);
 /** Azimuth of a front flipper as it is set down (rad): forward of straight out. */
 const SET = 0.75;
 
@@ -38,7 +39,7 @@ export default defineMotion({
 
     const azimuth = Math.acos(Math.cos(SET) - (TRAVEL / FLIPPER) * gone);
     // The shoulder rises with the heave, so the flipper reaches further down to stay on the sand.
-    const low = -0.07 * heave * 2;
+    const low = -0.14 * heave;
     for (const [side, sign] of [["L", 1], ["R", -1]] as const) {
       const front: Aim[] = [
         [sign * (azimuth - 0.25), -0.42 + low + 0.75 * raised],

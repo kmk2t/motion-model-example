@@ -26,7 +26,6 @@ export default defineMotion({
     // The roll starts at the head and runs down the body, and the way back likewise.
     const turned = (along: number) =>
       track(s, [[2.05 + 0.5 * along, 0], [2.75 + 0.7 * along, 1], [5.2 + 0.5 * along, 1], [6.1 + 0.7 * along, 0]]);
-    // The last shivers run to the tip of the tail.
     const shiver = bump(s, 3.9, 0.35) + 0.6 * bump(s, 4.55, 0.25);
     // Lying still, the body is slacker and less wound than in life.
     const slack = track(s, [[2.1, 0], [3, 1], [5.4, 1], [6.6, 0]]);
@@ -54,7 +53,6 @@ export default defineMotion({
     });
 
     const over = turned(0);
-    // The head lolls to one side, with the mouth hanging open.
     p.add("Head", -0.1 * bump(s, 1.2, 0.5), 0.3 * writhe * wave(s, 0, 2.2) + 0.35 * over, 0.25 * over);
     p.add("Jaw", 0.55 * smooth((s - 0.6) / 0.3) * (1 - smooth((s - 5.6) / 0.6)) - 0.12 * over);
     return p;

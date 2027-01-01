@@ -30,7 +30,6 @@ const crate = (): Mesh[] => {
       }),
     ),
   );
-  // A brace across each side.
   const braces = [-1, 1].map((side) => {
     const brace = solid(new BoxGeometry(0.04, SIZE * 1.36, EDGE), "#8c6030");
     brace.position.x = side * (half + 0.005);
@@ -58,7 +57,6 @@ function body(t: number, leg: number): Pose {
   p.add("Hips", 0.12 + 0.02 * heave, -0.05 * wave(t, -0.2), -0.05 * wave(t, 0.07));
   p.add("Spine2", -0.015 * heave, 0.03 * wave(t, -0.05));
   p.add("Chest", 0.03 - 0.02 * heave, 0.03 * wave(t, 0.05), 0.04 * wave(t, 0.29));
-  // The head is down and the shield and horns take the load.
   p.add("Neck1", 0.08 - 0.05 * heave);
   p.add("Neck2", 0.03 - 0.04 * heave);
   p.add("Head", 0.05 - 0.04 * heave, 0.04 * wave(t, 0.1));
