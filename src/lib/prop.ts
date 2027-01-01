@@ -82,13 +82,18 @@ export function prop(rig: Rig, id: string, pose: Pose, share: number, build: () 
   return thing;
 }
 
+/** How far a solved pose has turned a bone from its rest, in the space of the model. */
+export function turnOf(rig: Rig, solved: Solved, bone: string): Quaternion {
+  const turn = new Quaternion();
+  for (let at: string | null = bone; at; at = rig.bones.get(at)!.parent) turn.premultiply(solved.turns.get(at)!);
+  return turn;
+}
+
 /** Where a point has got to that moves with `bone` and is at `point` in the rest pose. */
 export function carried(rig: Rig, solved: Solved, bone: string, point: Vector3): Vector3 {
   const { parent, head } = rig.bones.get(bone)!;
-  const turn = new Quaternion();
-  for (let at: string | null = bone; at; at = rig.bones.get(at)!.parent) turn.premultiply(solved.turns.get(at)!);
   const from = parent ? carried(rig, solved, parent, head) : head.clone().add(solved.shift);
-  return point.clone().sub(head).applyQuaternion(turn).add(from);
+  return point.clone().sub(head).applyQuaternion(turnOf(rig, solved, bone)).add(from);
 }
 
 /**
