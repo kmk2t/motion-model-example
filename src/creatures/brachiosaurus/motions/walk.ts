@@ -7,38 +7,51 @@ import { NECK, REST, tail } from "../common.ts";
 // foot lifts just before the hind foot behind it comes down.
 const GAIT: Gait = {
   lands: { ThighL: 0.05, ArmL: 0.27, ThighR: 0.55, ArmR: 0.77 },
-  planted: 0.76,
-  reach: 0.23,
-  lift: 0.09,
-  push: 0.3,
-  tuck: 0.35,
+  planted: 0.72,
+  reach: 0.29,
+  lift: 0.15,
+  push: 0.35,
+  tuck: 0.5,
 };
 
-/** Dips twice a cycle, just after each heavy hind foot comes down. */
-const thud = (t: number) => -Math.cos(4 * Math.PI * (t - 0.1)) - 0.3 * Math.cos(8 * Math.PI * (t - 0.1));
+/** Dips just after each heavy foot of a pair comes down. */
+const thud = (t: number, lands: number) => -swing(t, lands + 0.1, 2) - 0.3 * swing(t, lands + 0.1, 4);
+
+/** The neck leaves the chest low and curves up to the head. */
+const CARRIED = [0.24, 0.12, 0.02, -0.05, -0.09];
 
 export default defineMotion({
   name: { ja: "歩く", en: "Walk" },
-  seconds: 3.4,
+  seconds: 3.2,
   loop: true,
   travel: travelOf(GAIT, REST.leg),
   pose(t, rig) {
     const p = new Pose();
     steps(p, rig, t, GAIT);
-    p.move = [0.045 * rig.leg * wave(t, 0.08), rig.leg * (-0.045 + 0.007 * thud(t)), 0];
-    p.add("Hips", 0.012 * wave(t, 0.05, 2), -0.05 * swing(t, 0.07), -0.05 * wave(t, 0.08));
-    p.add("Spine2", 0, 0.035 * swing(t, 0.07), 0.035 * wave(t, 0.2));
-    p.add("Chest", 0.008 * wave(t, 0.2, 2), 0.02 * swing(t, 0.3), 0.035 * wave(t, 0.3));
-    // The long neck is carried forward and sways behind the body, each joint a little later.
+    const hind = thud(t, GAIT.lands.ThighL);
+    const fore = thud(t, GAIT.lands.ArmL);
+    // The trunk rolls from one side to the other, over the feet that carry it.
+    p.move = [0.055 * rig.leg * wave(t, 0.1), rig.leg * (-0.06 + 0.006 * (hind + fore)), 0];
+    p.add("Hips", 0.012 * (hind - fore), -0.07 * swing(t, 0.07), -0.06 * wave(t, 0.08));
+    p.add("Spine2", 0, 0.05 * swing(t, 0.07), 0.04 * wave(t, 0.2));
+    p.add("Chest", -0.014 * fore, 0.035 * swing(t, 0.3), 0.045 * wave(t, 0.3));
+    // The neck dips with every fore step and swings behind the shoulders, each joint a little later.
     NECK.forEach((name, i) => {
-      p.add(name, 0.05 + 0.012 * wave(t, 0.2 + 0.07 * i, 2), 0.035 * wave(t, 0.3 + 0.07 * i), -0.008 * wave(t, 0.3));
+      p.add(
+        name,
+        CARRIED[i]! + (0.022 + 0.004 * i) * swing(t, GAIT.lands.ArmL + 0.12 + 0.06 * i, 2),
+        (0.04 + 0.01 * i) * wave(t, 0.32 + 0.07 * i),
+        -0.01 * wave(t, 0.3),
+      );
     });
-    p.add("Head", -0.2 - 0.04 * wave(t, 0.6, 2), -0.08 * wave(t, 0.6));
+    p.add("Head", -0.12);
+    // The head stays nearly level on the moving neck.
+    p.gaze = [0.05, 0, 0, 0.6];
     // The heavy tail swings as a counterweight, further towards the tip.
     tail(
       p,
-      (i) => 0.012 * wave(t, 0.1 + 0.08 * i, 2),
-      (i) => (0.03 + 0.018 * i) * wave(t, 0.5 + 0.08 * i),
+      (i) => 0.03 + 0.02 * swing(t, GAIT.lands.ThighL + 0.15 + 0.07 * i, 2),
+      (i) => (0.04 + 0.028 * i) * wave(t, 0.5 + 0.08 * i),
     );
     return p;
   },
