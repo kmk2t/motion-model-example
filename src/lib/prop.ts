@@ -8,8 +8,8 @@ import { Foot, type Pose, smooth, turned } from "./pose.ts";
 import type { Rig } from "./rig.ts";
 
 /** A thing is gone when a bone is this far from where its motion has it (rad), or the body this far (per rig length). */
-const AWAY = 0.12;
-const AWAY_ROOT = 0.02;
+const AWAY_RAD = 0.12;
+const AWAY_ROOT_PER_LENGTH = 0.02;
 
 /** A mesh of one colour, to build a thing from. */
 export function solid(geometry: BufferGeometry, color: string): Mesh {
@@ -21,6 +21,7 @@ class Prop extends Group {
   /** The bones whose turns are the pose's alone: the legs are solved and the head may follow a gaze. */
   private readonly compared: string[];
   private pose?: Pose;
+  private share = 0;
 
   constructor(rig: Rig, id: string) {
     super();
@@ -33,7 +34,7 @@ class Prop extends Group {
 
   hold(pose: Pose, share: number): void {
     this.pose = pose;
-    this.userData.share = share;
+    this.share = share;
   }
 
   /** Called before every drawing: the thing is there as far as the bones are in the pose. */
@@ -41,11 +42,11 @@ class Prop extends Group {
     const { rig, pose } = this;
     if (pose) {
       const rest = rig.bones.get(rig.rootName)!.head;
-      let away = rig.root.position.distanceTo(rest.clone().add(new Vector3(...pose.move))) / (AWAY_ROOT * rig.length);
+      let away = rig.root.position.distanceTo(rest.clone().add(new Vector3(...pose.move))) / (AWAY_ROOT_PER_LENGTH * rig.length);
       for (const name of this.compared) {
-        away = Math.max(away, rig.nodes.get(name)!.quaternion.angleTo(turned(...(pose.turn[name] ?? [0, 0, 0]))) / AWAY);
+        away = Math.max(away, rig.nodes.get(name)!.quaternion.angleTo(turned(...(pose.turn[name] ?? [0, 0, 0]))) / AWAY_RAD);
       }
-      const share = (this.userData.share as number) * (1 - smooth(away));
+      const share = this.share * (1 - smooth(away));
       this.visible = share > 0.01;
       this.traverse((part) => {
         if (!(part instanceof Mesh)) return;

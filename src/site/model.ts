@@ -71,7 +71,6 @@ export function createModel(creature: Creature) {
   }
   setShow("both");
 
-  // What motions have added next to the bones, see lib/prop.ts.
   const things = (): Object3D[] => group.children.filter((child) => child.name.startsWith("Prop:"));
 
   return {
