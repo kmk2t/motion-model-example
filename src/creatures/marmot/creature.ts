@@ -1,5 +1,8 @@
+import { Vector3 } from "three";
 import { defineCreature } from "../../lib/motion.ts";
+import { turned } from "../../lib/pose.ts";
 import type { ExtraSpec, Point } from "../../lib/rig.ts";
+import type { Ring } from "../../lib/skin.ts";
 
 const BODY = "#9b7a50";
 const HEAD = "#6d5941";
@@ -16,6 +19,25 @@ const pair = (name: string, from: Point, to: Point): ExtraSpec[] =>
     to: [to[0] * sign, to[1], to[2]],
   }));
 
+/** The turn of the bone of a lid that closes the eye [pitch, yaw], for the left one. */
+export const SHUT = [-0.45, 0.72] as const;
+const SKULL: Point = [0, 0.18, 0.195];
+const EYE_AT: Point = [0.042, 0.195, 0.236];
+const OUT = new Vector3(0.85, 0.32, 0.42).normalize();
+const FORWARD = new Vector3(-0.44, 0, 0.9).normalize();
+const UP = FORWARD.clone().cross(OUT);
+
+/** A ring of a closed lid, `ahead`, `up` and `out` of the eye, put where it waits until the lid shuts. */
+function lid(size: number, ahead: number, up: number, out: number): Ring {
+  const at = new Vector3(...EYE_AT)
+    .addScaledVector(FORWARD, ahead)
+    .addScaledVector(UP, up)
+    .addScaledVector(OUT, out)
+    .sub(new Vector3(...SKULL))
+    .applyQuaternion(turned(...SHUT).invert());
+  return ["Lid", size, size, { along: 1, out: at.x, up: at.y, ahead: at.z }];
+}
+
 // Points are [left, up, forward] in metres.
 export default defineCreature({
   name: { ja: "マーモット", en: "Marmot" },
@@ -26,7 +48,7 @@ export default defineCreature({
       ["Spine2", [0, 0.146, 0]],
       ["Chest", [0, 0.142, 0.075]],
       ["Neck1", [0, 0.158, 0.145]],
-      ["Head", [0, 0.18, 0.195]],
+      ["Head", SKULL],
       [null, [0, 0.166, 0.284]],
     ],
     tail: [
@@ -40,7 +62,8 @@ export default defineCreature({
       { name: "Nose", parent: "Snout", from: [0, 0.18, 0.276], to: [0, 0.179, 0.288] },
       { name: "Jaw", parent: "Head", from: [0, 0.15, 0.215], to: [0, 0.148, 0.268] },
       ...pair("Ear", [0.044, 0.212, 0.2], [0.056, 0.226, 0.196]),
-      ...pair("Eye", [0.042, 0.195, 0.236], [0.05, 0.198, 0.24]),
+      ...pair("Eye", EYE_AT, [0.05, 0.198, 0.24]),
+      ...pair("Lid", SKULL, [0, 0.18, 0.196]),
     ],
     limbs: [
       {
@@ -95,6 +118,15 @@ export default defineCreature({
     { color: MUZZLE, rings: [["Jaw", 0.036, 0.014]], end: [0.022, 0.009] },
     { color: HEAD, rings: [["Ear", 0.02, 0.01]], end: [0.012, 0.005] },
     { color: EYE, rings: [["Eye", 0.009, 0.009]], end: [0.005, 0.005] },
+    {
+      // The lid, drawn back into the head while the eye is open, and the dark line of its edge.
+      color: HEAD,
+      rings: [lid(0.0125, 0, 0, -0.003), lid(0.0118, 0, 0, 0.0055), lid(0.0065, 0, 0, 0.0108)],
+    },
+    {
+      color: EYE,
+      rings: [lid(0.0014, 0.0115, 0.001, 0.0082), lid(0.0026, 0.0045, -0.0035, 0.0122), lid(0.0026, -0.0045, -0.0035, 0.0122), lid(0.0014, -0.0115, 0.001, 0.0082)],
+    },
     {
       color: BODY,
       rings: [
