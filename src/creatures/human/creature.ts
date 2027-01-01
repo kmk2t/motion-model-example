@@ -16,9 +16,11 @@ export default defineCreature({
       ["Head", [0, 1.55, 0]],
       [null, [0, 1.7, 0]],
     ],
-    // Short bones that never turn: they place extra rings of the skin, and the heel marks where the foot rolls.
+    // Short bones that place extra rings of the skin and never turn, but for the seat; the heel marks where the foot rolls.
     extra: [
       { name: "Pelvis", parent: "Hips", from: [0, 0.86, 0], to: [0, 0.95, 0] },
+      { name: "SeatL", parent: "Hips", from: [0.09, 0.9, 0], to: [0.09, 0.899, 0] },
+      { name: "SeatR", parent: "Hips", from: [-0.09, 0.9, 0], to: [-0.09, 0.899, 0] },
       { name: "Shoulders", parent: "Chest", from: [0, 1.41, -0.005], to: [0, 1.47, 0] },
       { name: "Jaw", parent: "Head", from: [0, 1.5, 0.03], to: [0, 1.555, 0.022] },
       { name: "HeadMid", parent: "Head", from: [0, 1.555, 0.022], to: [0, 1.625, 0.012] },
@@ -94,6 +96,16 @@ export default defineCreature({
         ["Thigh", 0.088, 0.095],
         ["Shin", 0.06, 0.063],
         ["Foot", 0.044, 0.048],
+      ],
+    },
+    {
+      // Inside the hips and the thigh when standing; turned with the thigh of someone who sits, it fills the fold.
+      color: TROUSERS,
+      rings: [
+        ["Seat", 0.04, 0.04, { along: 0.25, up: 0.085, ahead: 0.03 }],
+        ["Seat", 0.066, 0.06, { along: 0.25, up: 0.06, out: -0.014, ahead: 0.02 }],
+        ["Seat", 0.068, 0.076, { along: 0.25, up: 0.01, out: -0.012 }],
+        ["Seat", 0.06, 0.07, { along: 0.25, up: -0.038 }],
       ],
     },
     {

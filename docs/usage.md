@@ -30,6 +30,8 @@ function update(delta: number) {
 }
 ```
 
+The swim of the dog also lays a sheet of water (`water.ts`) next to the bones. Take the call out of `motions/swim.ts` if the game has water of its own. The GLB file does not contain it.
+
 To change from one motion to another, let a `Mixer` play them. It replaces `apply` and the clock above:
 
 ```ts

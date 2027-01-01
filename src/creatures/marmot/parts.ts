@@ -1,7 +1,7 @@
 import { stride, strideLength } from "../../lib/gait.ts";
 import { Foot, type Pose, wave } from "../../lib/pose.ts";
 import { createRig, type Rig } from "../../lib/rig.ts";
-import creature from "./creature.ts";
+import creature, { SHUT } from "./creature.ts";
 
 export const SIDES = ["L", "R"] as const;
 const LIMBS = ["ThighL", "ThighR", "ArmL", "ArmR"] as const;
@@ -44,6 +44,12 @@ export function arch(p: Pose, amount: number): void {
   p.add("Spine2", 0.8 * amount);
   p.add("Chest", 0.3 * amount);
   p.add("Neck1", -0.7 * amount);
+}
+
+/** Shuts the eyes: 0 is open, 1 closed. */
+export function shut(p: Pose, amount: number): void {
+  const [pitch, yaw] = SHUT;
+  for (const [side, sign] of [["L", 1], ["R", -1]] as const) p.add("Lid" + side, pitch * amount, yaw * amount * sign);
 }
 
 /** Small, quick breaths that lift the ribs and leave the head still. */

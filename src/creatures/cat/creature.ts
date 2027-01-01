@@ -1,5 +1,5 @@
 import { defineCreature } from "../../lib/motion.ts";
-import type { ExtraSpec } from "../../lib/rig.ts";
+import type { Chain, ExtraSpec, Point } from "../../lib/rig.ts";
 import type { TubeSpec } from "../../lib/skin.ts";
 
 const COAT = "#d68a3c";
@@ -31,28 +31,84 @@ const blade = (side: "L" | "R", sign: number): ExtraSpec => ({
 
 const paw = (bone: string): TubeSpec => ({ color: PALE, rings: [[bone, 0.022, 0.015]], end: [0.02, 0.009] });
 
+const SPINE: Chain = [
+  ["Hips", [0, 0.255, -0.13]],
+  ["Spine1", [0, 0.26, -0.065]],
+  ["Spine2", [0, 0.255, 0.0]],
+  ["Chest", [0, 0.245, 0.065]],
+  ["Neck1", [0, 0.265, 0.13]],
+  ["Neck2", [0, 0.295, 0.165]],
+  ["Head", [0, 0.325, 0.19]],
+  [null, [0, 0.31, 0.285]],
+];
+const TAIL: Chain = [
+  ["Tail1", [0, 0.27, -0.165]],
+  ["Tail2", [0, 0.27, -0.225]],
+  ["Tail3", [0, 0.285, -0.283]],
+  ["Tail4", [0, 0.317, -0.333]],
+  ["Tail5", [0, 0.365, -0.364]],
+  ["Tail6", [0, 0.42, -0.37]],
+  [null, [0, 0.47, -0.352]],
+];
+
+// Fur that stands on end. At rest every tuft lies inside the body, and its own
+// bone is a mere point at a joint that is there anyway.
+export const MANE = ["Hips", "Spine1", "Spine2", "Chest", "Neck1"];
+export const BRUSH = ["Tail2", "Tail3", "Tail4", "Tail5", "Tail6"];
+/** How far the bones of the mane turn to raise it (rad). */
+export const RAISED = 1.15;
+const tuft = (prefix: string, parent: string, [x, y, z]: Point): ExtraSpec => ({
+  name: prefix + parent,
+  parent,
+  from: [x, y, z],
+  to: [x, y, z - 0.001],
+});
+const jointOf = (chain: Chain, name: string) => chain.find(([n]) => n === name)![1];
+const nextTo = (bone: string): Point => SPINE[SPINE.findIndex(([n]) => n === bone) + 1]![1];
+
+/** A row of tufts over a bone of the spine, given as it stands when raised and turned down around the next joint. */
+const mane = (bone: string): TubeSpec[] => {
+  const [, y, z] = nextTo(bone);
+  const back = jointOf(SPINE, bone);
+  const lain = (high: number, ahead: number) => ({
+    along: 0.25,
+    up: high * Math.cos(RAISED) + ahead * Math.sin(RAISED),
+    ahead: ahead * Math.cos(RAISED) - high * Math.sin(RAISED),
+  });
+  return [0.15, 0.5, 0.85].map((way, i) => {
+    const ahead = (back[2] - z) * way;
+    const top = (bone === "Neck1" ? 0.322 : 0.316) - y;
+    const out = [0.007, -0.008, 0.002][i]!;
+    return {
+      color: BACK,
+      rings: [
+        ["Fur" + bone, 0.021, 0.014, { ...lain(top - 0.018, ahead + 0.012), out }],
+        ["Fur" + bone, 0.002, 0.001, { ...lain(top + 0.024, ahead - 0.01), out: 1.5 * out }],
+      ],
+    };
+  });
+};
+
+/** A double tuft through the tail: turned across, it shows on both sides. */
+const brush = (bone: string): TubeSpec[] => {
+  const i = TAIL.findIndex(([n]) => n === bone);
+  const [[, y0, z0], [, y1, z1]] = [TAIL[i - 1]![1], TAIL[i + 1]![1]];
+  const length = Math.hypot(y1 - y0, z1 - z0);
+  const [up, ahead] = [(y1 - y0) / length, (z1 - z0) / length];
+  const long = bone === "Tail6" ? 0.039 : 0.045;
+  const ring = (prefix: string, at: number, size: number) =>
+    [prefix + bone, size, size, { along: 0.25, up: up * at, ahead: ahead * at }] as const;
+  return ["Fur", "Side"].map((prefix) => ({
+    color: BACK,
+    rings: [ring(prefix, -long, 0.002), ring(prefix, -0.32 * long, 0.0116), ring(prefix, 0.32 * long, 0.0116), ring(prefix, long, 0.002)],
+  }));
+};
+
 export default defineCreature({
   name: { ja: "猫", en: "Cat" },
   rig: {
-    spine: [
-      ["Hips", [0, 0.255, -0.13]],
-      ["Spine1", [0, 0.26, -0.065]],
-      ["Spine2", [0, 0.255, 0.0]],
-      ["Chest", [0, 0.245, 0.065]],
-      ["Neck1", [0, 0.265, 0.13]],
-      ["Neck2", [0, 0.295, 0.165]],
-      ["Head", [0, 0.325, 0.19]],
-      [null, [0, 0.31, 0.285]],
-    ],
-    tail: [
-      ["Tail1", [0, 0.27, -0.165]],
-      ["Tail2", [0, 0.27, -0.225]],
-      ["Tail3", [0, 0.285, -0.283]],
-      ["Tail4", [0, 0.317, -0.333]],
-      ["Tail5", [0, 0.365, -0.364]],
-      ["Tail6", [0, 0.42, -0.37]],
-      [null, [0, 0.47, -0.352]],
-    ],
+    spine: SPINE,
+    tail: TAIL,
     extra: [
       { name: "Rump", parent: "Hips", from: [0, 0.25, -0.175], to: [0, 0.25, -0.19] },
       { name: "Muzzle", parent: "Head", from: [0, 0.31, 0.235], to: [0, 0.308, 0.268] },
@@ -64,6 +120,8 @@ export default defineCreature({
       ...eyes("R", -1),
       blade("L", 1),
       blade("R", -1),
+      ...MANE.map((bone) => tuft("Fur", bone, nextTo(bone))),
+      ...BRUSH.flatMap((bone) => ["Fur", "Side"].map((prefix) => tuft(prefix, bone, jointOf(TAIL, bone)))),
     ],
     limbs: [
       {
@@ -157,5 +215,7 @@ export default defineCreature({
       ],
     },
     paw("Fingers"),
+    ...MANE.flatMap(mane),
+    ...BRUSH.flatMap(brush),
   ],
 });
