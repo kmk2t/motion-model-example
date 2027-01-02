@@ -10,6 +10,7 @@ export type Side = "side" | "front" | "top" | "quarter";
 
 /** How quickly the camera glides to the frame of another motion (1/s). */
 const GLIDE = 7;
+const UP = new Vector3(0, 1, 0);
 
 interface Shown {
   entry: Entry;
@@ -39,9 +40,10 @@ export function createView(host: HTMLElement, renderer: WebGLRenderer) {
   let speed = 1;
 
   function directionOf(next: Side): Vector3 {
-    if (next === "side") return new Vector3(1, 0, 0);
-    if (next === "front") return new Vector3(0, 0, 1);
-    // Straight down has no "up" on screen; lean a hair so the head points up or left.
+    const front = shown?.entry.creature.front ?? 0;
+    if (next === "side") return new Vector3(1, 0, 0).applyAxisAngle(UP, front);
+    if (next === "front") return new Vector3(0, 0, 1).applyAxisAngle(UP, front);
+    // Straight down has no "up" on screen; lean a hair so the way ahead points up or left.
     if (next === "top") return camera.aspect < 1 ? new Vector3(0, 1, -0.001) : new Vector3(0.001, 1, 0);
     return quarter(camera.aspect);
   }
