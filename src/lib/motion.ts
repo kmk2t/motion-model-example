@@ -9,6 +9,11 @@ export interface Label {
 
 export interface Creature {
   name: Label;
+  /**
+   * Which way the creature faces in its motions, as a turn to the left from the
+   * way it goes (rad). Left out by all that go where they look.
+   */
+  front?: number;
   rig: RigSpec;
   skin: SkinSpec;
 }

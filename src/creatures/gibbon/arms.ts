@@ -1,10 +1,52 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { solve } from "../../lib/gait.ts";
-import type { Pose } from "../../lib/pose.ts";
-import { carried, turnOf } from "../../lib/prop.ts";
+import { Pose } from "../../lib/pose.ts";
+import { carried, liftedFeet, turnOf } from "../../lib/prop.ts";
 import type { Rig } from "../../lib/rig.ts";
 
 export const SIDES = [["L", 1], ["R", -1]] as const;
+
+export type Side = (typeof SIDES)[number][0];
+
+/** Where an arm goes, in the space of the rig. */
+export interface Reach {
+  wrist: Vector3;
+  /** The way the elbow points. */
+  elbow: Vector3;
+  /** The way the fingers point; without it they carry on from the forearm. */
+  fingers?: Vector3;
+  /** How much of the way from the forearm to `fingers` the hand is turned, 1 unless given. */
+  turned?: number;
+}
+
+/** Where a point of the rest pose has got to with a bone. */
+export type At = (bone: string, point: Vector3) => Vector3;
+
+export interface Parts {
+  /** Turns and moves everything but the arms. */
+  body: (p: Pose) => void;
+  /** Says where the arms go once the body is in place. */
+  arms: (at: At) => Record<Side, Reach>;
+  /** The legs hang from the hips instead of standing on their feet. */
+  hanging?: boolean;
+}
+
+export function posed(rig: Rig, { body, arms, hanging = false }: Parts): Pose {
+  const p = new Pose();
+  body(p);
+  const goals = arms(placed(rig, p));
+  for (const [side] of SIDES) reachArm(p, rig, side, goals[side]);
+  if (hanging) liftedFeet(rig, p, ["ThighL", "ThighR"], 1);
+  return p;
+}
+
+/** Tells where points of a pose are. It does not follow later changes of the pose. */
+export function placed(rig: Rig, p: Pose): At {
+  const solved = solve(rig, p);
+  return (bone, point) => carried(rig, solved, bone, point);
+}
+
+export const shoulderOf = (rig: Rig, side: Side) => rig.bones.get("Arm" + side)!.head;
 
 function basis(way: Vector3, side: Vector3): Matrix4 {
   const x = way.clone().normalize();
@@ -17,7 +59,7 @@ function turnTo(p: Pose, name: string, parent: Quaternion, world: Quaternion): v
   p.turn[name] = [e.x, e.y, -e.z];
 }
 
-export function reachArm(p: Pose, rig: Rig, side: "L" | "R", wrist: Vector3, pole: Vector3, hand?: Vector3): void {
+function reachArm(p: Pose, rig: Rig, side: Side, { wrist, elbow: pole, fingers, turned = 1 }: Reach): void {
   const [arm, fore, paw] = ["Arm", "Fore", "Hand"].map((n) => rig.bones.get(n + side)!);
   const solved = solve(rig, p);
   const shoulder = carried(rig, solved, arm!.name, arm!.head);
@@ -40,7 +82,8 @@ export function reachArm(p: Pose, rig: Rig, side: "L" | "R", wrist: Vector3, pol
   turnTo(p, arm!.name, chest, upper);
   turnTo(p, fore!.name, upper, lower);
   const rest = paw!.tail.clone().sub(paw!.head).normalize();
-  const along = (hand ?? end.clone().sub(elbow)).clone().normalize();
-  const bent = new Quaternion().setFromUnitVectors(rest.applyQuaternion(lower), along);
+  const straight = end.clone().sub(elbow).normalize();
+  const whole = new Quaternion().setFromUnitVectors(straight, (fingers ?? straight).clone().normalize());
+  const bent = new Quaternion().slerp(whole, turned).multiply(new Quaternion().setFromUnitVectors(rest.applyQuaternion(lower), straight));
   turnTo(p, paw!.name, lower, bent.multiply(lower));
 }

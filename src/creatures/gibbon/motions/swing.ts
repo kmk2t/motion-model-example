@@ -1,26 +1,37 @@
-import { CylinderGeometry, type Mesh, Vector3 } from "three";
-import { solve } from "../../../lib/gait.ts";
+import { Group, type Mesh, Vector3 } from "three";
 import { defineMotion } from "../../../lib/motion.ts";
-import { Pose, smooth, wave } from "../../../lib/pose.ts";
-import { carried, liftedFeet, prop, solid } from "../../../lib/prop.ts";
+import { type Pose, smooth, wave } from "../../../lib/pose.ts";
+import { prop } from "../../../lib/prop.ts";
 import type { Rig } from "../../../lib/rig.ts";
-import { reachArm, SIDES } from "../arms.ts";
+import { placed, posed, type Reach, shoulderOf, type Side, SIDES } from "../arms.ts";
+import { leaf, wood } from "../tree.ts";
 
-const TRAVEL = 1;
-const GRIP_HEIGHT = 1.4;
-const SHOULDERS_BELOW_GRIP = 0.47;
-const RISE = 0.035;
-const BRANCHES = 4;
+const TRAVEL = 1.3;
+const GRIP_HEIGHT = 1.7;
+const SHOULDERS_BELOW_GRIP = 0.42;
+const RISE = 0.055;
+const BRANCHES = 3;
+const PARTS_OF_A_BRANCH = 5;
+/** How far behind the hand that holds a branch stays in sight (m). */
+const LEAVES_BEHIND = 0.85;
+
+const at = (x: number, y: number, z: number) => new Vector3(x, y, z);
 
 const branches = (): Mesh[] =>
-  Array.from({ length: BRANCHES }, () => solid(new CylinderGeometry(0.022, 0.026, 0.52, 7).rotateZ(Math.PI / 2), "#7a5a3a"));
+  Array.from({ length: BRANCHES }, () => [
+    wood(at(-0.34, -0.02, 0), at(0.34, 0.02, 0), 0.03, 0.02),
+    wood(at(0.16, 0.01, 0), at(0.3, 0.1, 0.05), 0.011, 0.005),
+    leaf(at(0.3, 0.1, 0.05), at(0.6, 0.8, 0.2), 0.12, 0),
+    leaf(at(0.25, 0.07, 0.03), at(-0.2, 1, -0.3), 0.1, 1),
+    leaf(at(0.33, 0.02, 0), at(1, 0.2, -0.2), 0.12, 1),
+  ]).flat();
 
 function shoulders(t: number): Vector3 {
-  const z = TRAVEL * (t - 0.25) - 0.03 * Math.sin(4 * Math.PI * t);
-  return new Vector3(0, GRIP_HEIGHT - SHOULDERS_BELOW_GRIP + RISE * Math.cos(4 * Math.PI * t), z);
+  const z = TRAVEL * (t - 0.25) - 0.035 * Math.sin(4 * Math.PI * t);
+  return at(0, GRIP_HEIGHT - SHOULDERS_BELOW_GRIP + RISE * Math.cos(4 * Math.PI * t), z);
 }
 
-function held(side: "L" | "R", t: number): [number, number] {
+function held(side: Side, t: number): [number, number] {
   const from = shoulders(t);
   const z = (side === "L" ? 0 : TRAVEL / 2) - from.z;
   const y = GRIP_HEIGHT - from.y;
@@ -33,7 +44,7 @@ function hermite(u: number, a: number, slopeA: number, b: number, slopeB: number
   return (2 * w - 3 * v + 1) * a + (w - 2 * v + u) * slopeA + (-2 * w + 3 * v) * b + (w - v) * slopeB;
 }
 
-function wrist(side: "L" | "R", t: number): { y: number; z: number; grip: number } {
+function wrist(side: Side, t: number): { y: number; z: number; angle: number; grip: number } {
   const own = (t - (side === "L" ? 0 : 0.5) + 1) % 1;
   const clock = (u: number) => (side === "L" ? u : u + 0.5);
   let angle: number;
@@ -48,54 +59,61 @@ function wrist(side: "L" | "R", t: number): { y: number; z: number; grip: number
     const [a1, r1] = held(side, clock(0));
     const slope = (at: number, k: 0 | 1) => (held(side, clock(at + h))[k] - held(side, clock(at - h))[k]) / (4 * h);
     angle = hermite(u, a0, slope(0.5, 0), a1, slope(0, 0));
-    length = hermite(u, r0, slope(0.5, 1), r1, slope(0, 1)) - 0.16 * Math.sin(Math.PI * u) ** 2;
-    grip = 1 - smooth(u / 0.25) * (1 - smooth((u - 0.75) / 0.25));
+    length = hermite(u, r0, slope(0.5, 1), r1, slope(0, 1)) - 0.3 * Math.sin(Math.PI * u) ** 1.6;
+    grip = 1 - smooth(u / 0.25) * (1 - smooth((u - 0.5) / 0.5));
   }
-  return { y: -Math.cos(angle) * length, z: Math.sin(angle) * length, grip };
+  return { y: -Math.cos(angle) * length, z: Math.sin(angle) * length, angle, grip };
 }
 
-function body(t: number, rig: Rig): Pose {
-  const p = new Pose();
-  const twist = 0.28 * Math.cos(2 * Math.PI * (t - 0.25));
-  p.add("Hips", 0.16 * wave(t, 0.1, 2), 0.5 * twist, 0);
-  p.add("Chest", -0.05 * wave(t, 0.1, 2), 0.5 * twist, 0);
-  p.add("Head", -0.08 * wave(t, 0.1, 2), -twist);
+function body(p: Pose, rig: Rig, t: number): void {
+  const twist = 0.32 * Math.cos(2 * Math.PI * (t - 0.25));
+  p.add("Hips", 0.04 + 0.42 * wave(t, 0.12, 2), 0.5 * twist, 0);
+  p.add("Chest", -0.1 * wave(t, 0.1, 2), 0.5 * twist, 0);
+  p.add("Head", -0.06 - 0.2 * wave(t, 0.11, 2), -twist);
   for (const [side, s] of SIDES) {
-    p.add("Thigh" + side, -0.55 + 0.35 * wave(t, 0.2, 2) + 0.15 * s * wave(t, 0.1), 0, -0.1 * s);
-    p.add("Shin" + side, 1.25 + 0.3 * wave(t, 0.3, 2));
-    p.add("Foot" + side, 0.2);
+    p.add("Thigh" + side, -1.2 + 0.4 * wave(t, 0.17, 2) + 0.16 * s * wave(t, 0.1), 0, -0.1 * s);
+    p.add("Shin" + side, 1.25 + 0.3 * wave(t, 0.24, 2) - 0.1 * s * wave(t, 0.1));
+    p.add("Foot" + side, 0.3);
   }
-  const solved = solve(rig, p);
-  const [left, right] = SIDES.map(([side]) => carried(rig, solved, "Arm" + side, rig.bones.get("Arm" + side)!.head));
-  const middle = left!.add(right!).multiplyScalar(0.5);
+  const now = placed(rig, p);
+  const middle = now("ArmL", shoulderOf(rig, "L")).add(now("ArmR", shoulderOf(rig, "R"))).multiplyScalar(0.5);
   const to = shoulders(t);
   p.move = [-middle.x, to.y - middle.y, to.z - TRAVEL * (t - 0.25) - middle.z];
-  return p;
+}
+
+/** Square to an arm at this angle from straight down, so that the elbow never flips. */
+const trailingElbow = (sign: number, angle: number) => at(0.6 * sign, -Math.sin(angle), -Math.cos(angle));
+
+function arm(side: Side, sign: number, t: number): Reach {
+  const centre = shoulders(t);
+  const { y, z, angle, grip } = wrist(side, t);
+  return {
+    wrist: at(sign * (0.11 + 0.06 * (1 - grip)), centre.y + y, centre.z - TRAVEL * (t - 0.25) + z),
+    elbow: trailingElbow(sign, angle).lerp(at(sign, 0, -0.35), grip),
+    fingers: at(0, y, z).normalize().lerp(at(0, 1, 0.35).normalize(), grip),
+  };
 }
 
 const wrapped = (x: number, length: number) => ((x % length) + length) % length;
 
 export default defineMotion({
   name: { ja: "腕渡り", en: "Brachiate" },
-  seconds: 1.15,
+  seconds: 1.2,
   loop: true,
   travel: TRAVEL,
   pose(t, rig) {
-    const p = body(t, rig);
-    const centre = shoulders(t);
-    centre.z -= TRAVEL * (t - 0.25);
-    for (const [side, s] of SIDES) {
-      const { y, z, grip } = wrist(side, t);
-      const target = new Vector3(s * 0.11, centre.y + y, centre.z + z);
-      const hand = new Vector3(0, y, z).normalize().lerp(new Vector3(0, 1, 0.35).normalize(), grip);
-      reachArm(p, rig, side, target, new Vector3(s, 0, -0.35), hand);
-    }
-    liftedFeet(rig, p, ["ThighL", "ThighR"], 1);
-
-    const thing = prop(rig, "branches", p, 1, branches);
-    thing?.children.forEach((branch, i) => {
-      const z = wrapped((i * TRAVEL) / 2 - TRAVEL * t + TRAVEL / 2, 2 * TRAVEL) - TRAVEL / 2;
-      branch.position.set(0, GRIP_HEIGHT + 0.06, z + TRAVEL / 4);
+    const p = posed(rig, {
+      body: (p) => body(p, rig, t),
+      arms: () => ({ L: arm("L", 1, t), R: arm("R", -1, t) }),
+      hanging: true,
+    });
+    const thing: Group | undefined = prop(rig, "branches", p, 1, branches);
+    thing?.children.forEach((part, k) => {
+      const i = Math.floor(k / PARTS_OF_A_BRANCH);
+      const row = (BRANCHES * TRAVEL) / 2;
+      const along = wrapped((i * TRAVEL) / 2 - TRAVEL * t + LEAVES_BEHIND, row);
+      part.position.set(0, GRIP_HEIGHT + 0.055, along - LEAVES_BEHIND + TRAVEL / 4);
+      part.scale.setScalar(Math.max(0.001, smooth(along / 0.05) * smooth((row - along) / 0.05)));
     });
     return p;
   },

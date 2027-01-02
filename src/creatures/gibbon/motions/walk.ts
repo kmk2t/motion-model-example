@@ -1,42 +1,56 @@
 import { Vector3 } from "three";
-import { solve, stride, strideLength } from "../../../lib/gait.ts";
+import { stride, strideLength } from "../../../lib/gait.ts";
 import { defineMotion } from "../../../lib/motion.ts";
-import { Pose, wave } from "../../../lib/pose.ts";
-import { carried } from "../../../lib/prop.ts";
-import { createRig } from "../../../lib/rig.ts";
-import { reachArm, SIDES } from "../arms.ts";
+import { type Pose, wave } from "../../../lib/pose.ts";
+import { swing } from "../../../lib/quadruped.ts";
+import { createRig, type Rig } from "../../../lib/rig.ts";
+import { type At, posed, type Reach, shoulderOf, type Side, SIDES } from "../arms.ts";
 import creature from "../creature.ts";
 
-const REACH = 0.3;
-const PLANTED = 0.6;
+const REACH = 0.42;
+const PLANTED = 0.58;
+
+function body(p: Pose, rig: Rig, t: number): void {
+  const leg = rig.leg;
+  for (const [side, off] of [["L", 0], ["R", 0.5]] as const) {
+    const step = stride(t - off, REACH * leg, PLANTED, 0.3 * leg, 0.7, 0.8, 0.7);
+    step.out = 0.08 * leg;
+    step.yaw = 0.3;
+    p.feet["Thigh" + side] = step;
+  }
+  const overLeft = swing(t, 0.3);
+  const sunk = swing(t, 0.1, 2);
+  p.move = [0.15 * leg * overLeft, leg * (-0.17 - 0.05 * sunk), 0];
+  p.add("Hips", 0.16 + 0.03 * sunk, -0.2 * swing(t, 0), 0.1 * overLeft);
+  p.add("Spine1", 0.02, 0.1 * swing(t, 0), -0.06 * overLeft);
+  p.add("Chest", 0.02, 0.28 * swing(t, 0), -0.12 * overLeft);
+  p.add("Head", -0.18 - 0.03 * sunk, -0.18 * swing(t, 0), 0.06 * overLeft);
+}
+
+function arm(at: At, rig: Rig, side: Side, sign: number, t: number): Reach {
+  const ahead = -sign * swing(t, 0.03);
+  const late = -sign * swing(t, 0.13);
+  const bob = swing(t, 0.17, 2);
+  return {
+    wrist: at("Arm" + side, shoulderOf(rig, side)).add(
+      new Vector3(sign * (0.21 - 0.03 * ahead), 0.27 + 0.05 * ahead - 0.02 * bob, 0.02 + 0.17 * ahead),
+    ),
+    elbow: new Vector3(sign * 0.5, -1, -0.25),
+    fingers: new Vector3(sign * 0.35, -0.9 - 0.25 * bob, 0.45 - 0.6 * late),
+  };
+}
 
 export default defineMotion({
   name: { ja: "両腕を上げて歩く", en: "Walk with arms up" },
-  seconds: 0.8,
+  seconds: 0.9,
   loop: true,
   travel: strideLength(REACH * createRig(creature.rig).leg, PLANTED),
   pose(t, rig) {
-    const p = new Pose();
-    const leg = rig.leg;
-    for (const [side, off] of [["L", 0], ["R", 0.5]] as const) {
-      const step = stride(t - off, REACH * leg, PLANTED, 0.22 * leg, 0.6, 0.7, 0.7);
-      step.out = 0.07 * leg;
-      step.yaw = 0.3;
-      p.feet["Thigh" + side] = step;
-    }
-    const over = wave(t, 0.05);
-    p.move = [0.14 * leg * over, leg * (-0.1 + 0.035 * wave(t, 0.08, 2)), 0];
-    p.add("Hips", 0.12, 0.14 * wave(t, -0.2), 0.1 * over);
-    p.add("Chest", 0.04, -0.2 * wave(t, -0.2), -0.18 * over);
-    p.add("Head", -0.14, 0.08 * wave(t, -0.2), 0.08 * over);
-    const solved = solve(rig, p);
-    for (const [side, s] of SIDES) {
-      const shoulder = carried(rig, solved, "Arm" + side, rig.bones.get("Arm" + side)!.head);
-      const wrist = shoulder.add(
-        new Vector3(s * (0.3 + 0.03 * wave(t, 0.1, 2)), 0.23 + 0.05 * s * wave(t, 0.3) + 0.025 * wave(t, 0.25, 2), 0.04 + 0.04 * s * wave(t, 0.2)),
-      );
-      reachArm(p, rig, side, wrist, new Vector3(s * 0.2, -1, -0.3), new Vector3(s, -0.25 + 0.3 * wave(t, 0.45, 2), 0.35));
-    }
+    const p = posed(rig, {
+      body: (p) => body(p, rig, t),
+      arms: (at) => ({ L: arm(at, rig, "L", 1, t), R: arm(at, rig, "R", -1, t) }),
+    });
+    for (const [side, sign] of SIDES) p.add("Thumb" + side, 0, 0, 0.1 * sign * wave(t, 0.2, 2));
     return p;
   },
 });

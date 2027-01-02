@@ -11,6 +11,9 @@ export function trunk(p: Pose, rig: Rig, up: readonly number[], side: (i: number
   aimChain(p, rig, TRUNK_BONES, up.map((elevation, i): Aim => [side(i), elevation]));
 }
 
-export function ears(p: Pose, spread: number): void {
-  for (const [side, sign] of [["L", 1], ["R", -1]] as const) p.add("Ear" + side, 0, -0.9 * spread * sign, 0);
+export function ears(p: Pose, spread: number, trailing = spread): void {
+  for (const [side, sign] of [["L", 1], ["R", -1]] as const) {
+    p.add("Ear" + side, 0, -0.75 * spread * sign, 0);
+    p.add("EarTip" + side, 0, (0.25 - 0.6 * trailing) * sign, 0);
+  }
 }
