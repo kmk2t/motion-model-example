@@ -11,7 +11,6 @@ const SMALL = "#b5654a";
 const EYE = "#0d0b0a";
 const STALK = "#c8b08a";
 
-/** From the front to the back, left side: where the leg leaves the body, the knee, the ankle and the tip. */
 const LEGS: readonly (readonly [Point, Point, Point, Point])[] = [
   [[0.038, 0.046, 0.014], [0.07, 0.076, 0.036], [0.094, 0.042, 0.048], [0.104, 0.004, 0.056]],
   [[0.04, 0.046, 0.0], [0.078, 0.08, 0.006], [0.106, 0.042, 0.009], [0.118, 0.004, 0.011]],
@@ -28,7 +27,6 @@ const limb = (joints: readonly Point[], i: number): LimbSpec => ({
   steps: true,
 });
 
-/** A claw: a chain from the shell out to the hand, and the finger that closes on it. */
 const claw = (name: string, joints: readonly Point[], finger: readonly [Point, Point]): ExtraSpec[] => {
   const parts = ["Arm", "Fore", "Palm"].map((part) => name + part);
   return [
@@ -68,7 +66,6 @@ export default defineCreature({
       [null, [0, 0.048, 0.034]],
     ],
     extra: [
-      // The left claw is the large one.
       ...claw("Big", [[0.03, 0.044, 0.026], [0.072, 0.05, 0.044], [0.074, 0.048, 0.066], [0.03, 0.048, 0.09]], [[0.034, 0.063, 0.09], [-0.028, 0.05, 0.096]]),
       ...claw("Small", [[-0.03, 0.044, 0.026], [-0.052, 0.042, 0.044], [-0.042, 0.036, 0.062], [-0.028, 0.029, 0.072]], [[-0.027, 0.033, 0.072], [-0.012, 0.022, 0.084]]),
       eye("L", 1),
@@ -100,7 +97,6 @@ export default defineCreature({
         ["BigPalm", 0.01, 0.022, { along: 0.95 }],
       ],
     },
-    // The finger of the palm that does not move, and the one that closes on it.
     { color: PINCER, rings: [["BigPalm", 0.008, 0.01, { along: 0.9, up: -0.013 }], ["BigPalm", 0.006, 0.006, { along: 1.6, up: -0.012 }]], end: [0.0015, 0.0015] },
     { color: PINCER, rings: [["BigTop", 0.008, 0.009], ["BigTop", 0.006, 0.007, { along: 0.6, up: 0.003 }]], end: [0.0015, 0.0015] },
     {

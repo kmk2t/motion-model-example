@@ -24,13 +24,11 @@ export default defineMotion({
       step.yaw = 0.3;
       p.feet["Thigh" + side] = step;
     }
-    // Bent knees, rocking far over each foot, shoulders going the other way.
     const over = wave(t, 0.05);
     p.move = [0.14 * leg * over, leg * (-0.1 + 0.035 * wave(t, 0.08, 2)), 0];
     p.add("Hips", 0.12, 0.14 * wave(t, -0.2), 0.1 * over);
     p.add("Chest", 0.04, -0.2 * wave(t, -0.2), -0.18 * over);
     p.add("Head", -0.14, 0.08 * wave(t, -0.2), 0.08 * over);
-    // Arms held up and out to keep its balance, the hands dangling from the wrists.
     const solved = solve(rig, p);
     for (const [side, s] of SIDES) {
       const shoulder = carried(rig, solved, "Arm" + side, rig.bones.get("Arm" + side)!.head);

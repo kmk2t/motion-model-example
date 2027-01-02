@@ -16,7 +16,6 @@ const eye = (side: "L" | "R", sign: number): ExtraSpec => ({
   to: [0.03 * sign, 0.791, 0.085],
 });
 
-/** A thumb stands off each hand, so that the hook of the fingers reads. */
 const thumb = (side: "L" | "R", sign: number): ExtraSpec => ({
   name: "Thumb" + side,
   parent: "Hand" + side,
@@ -64,7 +63,6 @@ export default defineCreature({
         steps: true,
       },
       {
-        // Longer than the whole body: the hands reach the ground.
         bones: ["Arm", "Fore", "Hand"],
         joints: [
           [0.11, 0.655, 0],
@@ -99,7 +97,6 @@ export default defineCreature({
       ],
       end: [0.028, 0.03],
     },
-    // The pale ring of fur around a dark face.
     { color: PALE, rings: [["Head", 0.062, 0.062, { along: 0.33, ahead: 0.028 }], ["Head", 0.06, 0.06, { along: 0.33, ahead: 0.052 }]] },
     { color: FACE, rings: [["Head", 0.044, 0.044, { along: 0.33, ahead: 0.05 }], ["Head", 0.04, 0.04, { along: 0.33, ahead: 0.068 }]] },
     { color: FACE, rings: [["Muzzle", 0.026, 0.022], ["Muzzle", 0.019, 0.015, { along: 0.65 }]], end: [0.009, 0.006] },

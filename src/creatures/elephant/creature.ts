@@ -19,7 +19,6 @@ const mirrored = (name: string, parent: string, from: Point, to: Point): ExtraSp
     to: [to[0] * s, to[1], to[2]],
   }));
 
-/** From the face down to the tip of the trunk. */
 const TRUNK: readonly Point[] = [
   [0, 2.1, 1.65],
   [0, 1.75, 1.83],
@@ -79,7 +78,6 @@ export default defineCreature({
     ],
     extra: [
       ...trunk,
-      // The ears lie back along the neck; turning them outwards spreads them.
       ...mirrored("Ear", "Head", [0.4, 2.52, 1.22], [0.66, 2.33, 0.55]),
       ...mirrored("Tusk", "Head", [0.22, 2.04, 1.55], [0.3, 1.5, 2.25]),
       ...mirrored("Eye", "Head", [0.37, 2.4, 1.5], [0.43, 2.4, 1.52]),
@@ -124,7 +122,6 @@ export default defineCreature({
       ],
     },
     {
-      // A high domed head that runs into the root of the trunk.
       color: HIDE,
       rings: [
         ["Head", 0.38, 0.46, { along: -0.4 }],

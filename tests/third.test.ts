@@ -4,7 +4,6 @@ import { creatures } from "../src/creatures/index.ts";
 import { apply, solve } from "../src/lib/gait.ts";
 import { createRig } from "../src/lib/rig.ts";
 
-/** [creature, motion, loops] */
 const ADDED = [
   ["elephant", "walk", true],
   ["elephant", "trumpet", false],
@@ -25,7 +24,6 @@ function find(id: string, name: string) {
   return { rig: createRig(entry.creature.rig), motion: entry.motions[name]! };
 }
 
-/** Where the tip of a bone is when the motion is at `t`, in the space of the model (m). */
 function tipAt(id: string, name: string, bone: string, t: number): Vector3 {
   const { rig, motion } = find(id, name);
   apply(rig, motion.pose(t, rig));
@@ -46,7 +44,6 @@ describe.each(ADDED)("%s/%s", (id, name, loop) => {
     expect(motion.loop).toBe(loop);
   });
 
-  // The list replays a one-shot, so it has to end where it began.
   it.skipIf(loop)("ends in the pose it starts in", () => {
     const { rig, motion } = find(id, name);
     const [first, last] = [solve(rig, motion.pose(0, rig)), solve(rig, motion.pose(1, rig))];
@@ -94,7 +91,6 @@ describe("what the motions show", () => {
     const { rig, motion } = find("gibbon", "swing");
     expect(motion.travel).toBeGreaterThan(0);
     for (const t of times) expect(Object.values(motion.pose(t, rig).loose)).toEqual([1, 1]);
-    // The holding hand stays where it is in the world while the body goes under it.
     for (const [hand, from] of [["HandL", 0], ["HandR", 0.5]] as const) {
       const at = [0.08, 0.2, 0.32, 0.42].map((d) => {
         const p = tipAt("gibbon", "swing", hand, from + d);

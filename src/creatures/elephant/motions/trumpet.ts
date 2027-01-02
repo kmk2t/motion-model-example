@@ -3,7 +3,6 @@ import { flow, Foot, Pose, track, wave } from "../../../lib/pose.ts";
 import { ears, HANGING, trunk, type Trunk } from "../parts.ts";
 
 const SECONDS = 4;
-/** An S over the head with the tip turned forward. */
 const CURLED: Trunk = [-0.9, -1.2, -1.3, -0.9, -0.3, 0.2];
 const RAISED: Trunk = [0.25, 0.85, 1.45, 1.75, 1.35, 0.6];
 
@@ -25,7 +24,6 @@ export default defineMotion({
     p.add("Head", 0.65 * head + 0.025 * call * wave(time, 0, 5), 0.08 * call * wave(time, 0.2, 1.5));
     trunk(p, rig, up, (i) => call * 0.04 * i * wave(time, 0.07 * i, 4));
     ears(p, track(time, [[0.4, 0.2], [1.3, 1], [2.7, 1], [3.5, 0.2]]) + 0.08 * call * wave(time, 0, 5));
-    // It rocks back and stamps its right fore foot as the call ends.
     const raised = track(time, [[2.55, 0], [2.9, 1], [3.15, 0]]);
     p.feet["ThighL"] = new Foot();
     p.feet["ThighR"] = new Foot();

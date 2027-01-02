@@ -6,12 +6,10 @@ import { flow, Pose, wave } from "../../../lib/pose.ts";
 import { carried, prop, solid } from "../../../lib/prop.ts";
 import { claws, restAims, sideways } from "../parts.ts";
 
-/** The small claw down in the sand, and up at the mouth. */
 const SAND: readonly Aim[] = [[-0.5, -0.25], [0.1, -0.45], [0.5, -0.43]];
 const MOUTH: readonly Aim[] = [[-0.5, 0.2], [0.9, 0.25], [1.2, 0.05]];
 const PELLETS = 7;
 
-/** Balls of sifted sand, and the one in the claw. */
 const sand = (): Mesh[] =>
   Array.from({ length: PELLETS + 1 }, (_, i) => solid(new IcosahedronGeometry(0.0055 + 0.001 * (i % 3), 0), "#b89e74"));
 
@@ -37,7 +35,6 @@ export default defineMotion({
       const held = thing.children[PELLETS]!;
       held.position.copy(carried(rig, solved, "SmallTop", rig.bones.get("SmallTop")!.tail));
       held.visible = t > 0.14 && t < 0.52;
-      // They lie in a row in front of it.
       const mouth = carried(rig, solved, "Head", rig.bones.get("Head")!.tail);
       thing.children.slice(0, PELLETS).forEach((ball, i) => {
         ball.position.set(mouth.x + 0.035 + 0.014 * (i % 3), 0.005, -0.03 + 0.014 * i);
